@@ -1,0 +1,595 @@
+﻿@page "/cham-cong-toan-xuong"
+@using System.Collections.Generic
+@using System.Linq
+@using MudBlazor
+@using MudBlazor.Utilities
+@inject ISnackbar Snackbar
+
+<style>
+    /* Tùy chỉnh màu nền cho các trường dữ liệu quan trọng */
+    .piecework-input .mud-input-control-input-root {
+        background-color: var(--mud-palette-warning-lighten) !important;
+    }
+    .completion-input .mud-input-control-input-root {
+        background-color: var(--mud-palette-info-lighten) !important;
+    }
+
+    /* BỔ SUNG: Tùy chỉnh cho thẻ tổng hợp nhỏ và gọn hơn */
+    .compact-stat-card {
+        padding: 6px 10px !important; /* Giảm padding tổng thể */
+        line-height: 1.1;             /* Giảm khoảng cách dòng */
+        min-height: 0 !important;     /* Đảm bảo thẻ không có chiều cao tối thiểu lớn */
+    }
+    .compact-stat-card .mud-typography-caption {
+        margin: 0 !important;
+    }
+    .compact-stat-card .mud-typography-h6 {
+        margin: 0 !important;
+    }
+</style>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-8">
+    <MudText Typo="Typo.h4" Color="Color.Primary" Class="mb-4">
+        <MudIcon Icon="@Icons.Material.Filled.AccessTimeFilled" Class="mr-2" />
+        QUẢN LÝ CHẤM CÔNG & BÁO CÁO TOÀN XƯỞNG
+    </MudText>
+    <MudText Typo="Typo.subtitle1" Class="mud-text-secondary mb-6">
+        Giao diện tổng hợp dành cho nhân viên tiền lương/nhân sự.
+    </MudText>
+
+    @* MUDTABS CHUYỂN ĐỔI GIỮA CHẤM CÔNG VÀ BÁO CÁO *@
+    <MudTabs Elevation="4" Rounded="true" PanelClass="pa-6 pt-4">
+
+        @* ============================================================================== *@
+        @* TAB 1: CHẤM CÔNG TRỰC TIẾP *@
+        @* ============================================================================== *@
+        <MudTabPanel Text="1. Chấm Công Trực Tiếp" Icon="@Icons.Material.Filled.AssignmentTurnedIn">
+
+            <MudGrid Spacing="1" Class="mb-2">
+                <MudItem xs="12" sm="4">
+                    <MudCard Elevation="2" Class="pa-1 rounded-lg mud-border-r-primary">
+                        <div class="d-flex flex-column justify-center align-start">
+                            <MudText Typo="Typo.body2" Class="mud-text-secondary">Tổng NS</MudText>
+                            <MudText Typo="Typo.subtitle1" Class="font-weight-bold" Color="Color.Primary">@TotalEmployeesFiltered</MudText>
+                        </div>
+                    </MudCard>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudCard Elevation="2" Class="pa-1 rounded-lg mud-border-r-success">
+                        <div class="d-flex flex-column justify-center align-start">
+                            <MudText Typo="Typo.body2" Class="mud-text-secondary">Công QĐ</MudText>
+                            <MudText Typo="Typo.subtitle1" Class="font-weight-bold" Color="Color.Success">@TotalStandardizedWorkFiltered.ToString("F2")</MudText>
+                        </div>
+                    </MudCard>
+                </MudItem>
+                <MudItem xs="12" sm="4">
+                    <MudCard Elevation="2" Class="pa-1 rounded-lg mud-border-r-error">
+                        <div class="d-flex flex-column justify-center align-start">
+                            <MudText Typo="Typo.body2" Class="mud-text-secondary">Vắng/Nghỉ</MudText>
+                            <MudText Typo="Typo.subtitle1" Class="font-weight-bold" Color="Color.Error">@AbsentCountFiltered</MudText>
+                        </div>
+                    </MudCard>
+                </MudItem>
+            </MudGrid>
+
+
+            <MudCard Elevation="4" Class="pa-2 mb-2">
+                <MudGrid AlignItems="AlignItems.Center">
+
+                    <MudItem xs="12" sm="4" md="2">
+                        <MudDatePicker Label="Ngày" @bind-Date="SelectedDate" Color="Color.Tertiary" Margin="Margin.Dense" />
+                    </MudItem>
+                    <MudItem xs="12" sm="4" md="2">
+                        <MudSelect T="string" Label="P. Xưởng" @bind-Value="SelectedDepartment" AdornmentIcon="@Icons.Material.Filled.LocationOn" Margin="Margin.Dense">
+                            <MudSelectItem Value="@("Tất cả Phân xưởng")">Tất cả Phân xưởng</MudSelectItem>
+                            <MudSelectItem Value="@("Phân xưởng A")">Phân xưởng A</MudSelectItem>
+                            <MudSelectItem Value="@("Phân xưởng B")">Phân xưởng B</MudSelectItem>
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="4" md="2">
+                        <MudSelect T="string" Label="Tổ" @bind-Value="SelectedTeam" AdornmentIcon="@Icons.Material.Filled.Group" Margin="Margin.Dense">
+                            <MudSelectItem Value="@("Tất cả Tổ")">Tất cả Tổ</MudSelectItem>
+                            @foreach (var team in AvailableTeams)
+                            {
+                                <MudSelectItem Value="@team">@team</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="4" md="2">
+                        <MudSelect T="string" Label="Vị Trí" @bind-Value="SelectedPosition" AdornmentIcon="@Icons.Material.Filled.AssignmentInd" Margin="Margin.Dense">
+                            <MudSelectItem Value="@("Tất cả Vị trí")">Tất cả Vị trí</MudSelectItem>
+                            @foreach (var pos in AvailablePositions)
+                            {
+                                <MudSelectItem Value="@pos">@pos</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="4" md="2">
+                        @* Sử dụng filter cho Loại Công/Ca *@
+                        <MudSelect T="string" Label="Loại Công" @bind-Value="SelectedTypeForFilter" AdornmentIcon="@Icons.Material.Filled.WbTwilight" Margin="Margin.Dense">
+                            <MudSelectItem Value="@("Tất cả Loại công")">Tất cả Loại công</MudSelectItem>
+                            @foreach (var type in AvailableWorkTypes.Where(t => t.Key != "NONE"))
+                            {
+                                <MudSelectItem Value="@type.Key">@type.Name</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+
+                    <MudItem xs="12" sm="4" md="2" Class="d-flex align-center justify-end">
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="SaveAttendance" Disabled="@IsSaving" Size="Size.Small" FullWidth="true">
+                            <MudIcon Icon="@Icons.Material.Filled.Save" Class="mr-1" Size="Size.Small" />
+                            @if (IsSaving)
+                            {
+                                <MudProgressCircular Class="mr-1" Indeterminate="true" Size="Size.Small" Color="Color.Inherit" />
+                                <span>Lưu...</span>
+                            }
+                            else
+                            {
+                                <span>LƯU CÔNG</span>
+                            }
+                        </MudButton>
+                    </MudItem>
+                </MudGrid>
+            </MudCard>
+
+            @* LƯỚI DỮ LIỆU CHẤM CÔNG TRỰC QUAN *@
+            <MudPaper Elevation="4">
+                <MudTable Items="@FilteredEmployees"
+                          Dense="true"
+                          Hover="true"
+                          Bordered="true"
+                          FixedHeader="true"
+                          Height="800px">
+                    <HeaderContent>
+                        <MudTh Style="width: 50px;">ID</MudTh>
+                        <MudTh Style="width: 150px;">Họ và Tên</MudTh>
+                        <MudTh Style="width: 120px;">Phân Xưởng/Tổ</MudTh>
+                        <MudTh Style="width: 150px;"><MudIcon Icon="@Icons.Material.Filled.AccessTime" Class="mr-1" /> TRẠNG THÁI</MudTh>
+                       
+                        <MudTh Style="width: 180px;"><MudIcon Icon="@Icons.Material.Filled.Nightlight" Class="mr-1" /> LOẠI CÔNG</MudTh>
+                        <MudTh Style="width: 100px;"><MudIcon Icon="@Icons.Material.Filled.Numbers" Class="mr-1" /> ĐỊNH MỨC (X)</MudTh>
+                        <MudTh Style="width: 100px;"><MudIcon Icon="@Icons.Material.Filled.BarChart" Class="mr-1" /> HOÀN THÀNH (%)</MudTh>
+                        <MudTh Style="width: 120px;"><MudIcon Icon="@Icons.Material.Filled.Toll" Class="mr-1" /> CÔNG QUY ĐỔI</MudTh>
+                        <MudTh>Ghi Chú</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="ID">@context.Id</MudTd>
+                        <MudTd DataLabel="Họ và Tên">
+                            <MudText Typo="Typo.subtitle2" Class="font-weight-bold">@context.Name</MudText>
+                        </MudTd>
+                        <MudTd DataLabel="Phòng Ban/Tổ">
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary">@context.Department</MudText>
+                            <MudText Typo="Typo.subtitle2">@context.Team</MudText>
+                        </MudTd>
+                        <MudTd DataLabel="Trạng Thái">
+                            <MudSelect T="string"
+                                       @bind-Value="context.Status"
+                                       Margin="Margin.Dense"
+                                       Class="my-0 py-0"
+                                       Variant="Variant.Filled"
+                                       Style="@($"background-color: {GetStatusCssColor(context.Status)};")">
+                                @foreach (var status in AttendanceStatuses)
+                                {
+                                    <MudSelectItem Value="@status">
+                                        <span style="font-weight: bold;">
+                                            @status
+                                        </span>
+                                    </MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudTd>
+
+                        @* CỘT LOẠI CÔNG (MỚI) *@
+                        <MudTd DataLabel="Loại Công">
+                            @{
+                                var isSelectable = context.Status == "Đi làm" || context.Status == "Đi muộn" || context.Status == "Ca khác";
+                            }
+                            <MudSelect T="string" @bind-Value="context.ActualWorkTypeKey" Margin="Margin.Dense" Class="my-0 py-0"
+                                       Disabled="@(!isSelectable)"
+                                       Label="Chọn Loại Công">
+                                @foreach (var type in AvailableWorkTypes.Where(t => t.Key != "NONE"))
+                                {
+                                    <MudSelectItem Value="@type.Key">
+                                        @type.Name (@(type.Key != "CONG_KHOAN" ? $"{type.Coefficient.ToString("F1")}x" : "Theo Định mức"))
+                                    </MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudTd>
+
+                        @* CỘT ĐỊNH MỨC CÔNG KHOÁN (MỚI) *@
+                        <MudTd DataLabel="Định Mức">
+                            <MudNumericField T="double" @bind-Value="context.PieceworkUnitWork"
+                                            Label="Định mức (X)" Margin="Margin.Dense" Min="0.0" Step="0.1" Max="5.0"
+                                            Disabled="@(context.ActualWorkTypeKey != "CONG_KHOAN")"
+                                            Class="piecework-input" />
+                        </MudTd>
+
+                        @* CỘT TỶ LỆ HOÀN THÀNH (%) (MỚI) *@
+                        <MudTd DataLabel="Hoàn thành">
+                            <MudNumericField T="double" @bind-Value="context.PieceworkCompletionPercentage"
+                                            Label="Hoàn thành (%)" Margin="Margin.Dense" Min="0" Max="150" Step="1"
+                                            Disabled="@(context.ActualWorkTypeKey != "CONG_KHOAN")"
+                                            Class="completion-input" />
+                        </MudTd>
+
+
+                        @* CỘT CÔNG QUY ĐỔI (ĐÃ CẬP NHẬT LOGIC) *@
+                        <MudTd DataLabel="Công Quy Đổi">
+                            <MudChip T="object" Color="Color.Tertiary" Size="Size.Small" Class="font-weight-bold">
+                                @context.StandardizedWorkDay.ToString("F2")
+                            </MudChip>
+                        </MudTd>
+
+                        <MudTd DataLabel="Ghi Chú">
+                            <MudTextField @bind-Value="context.Note" Margin="Margin.Dense" Placeholder="Thêm ghi chú (VD: Đi muộn 30p)" />
+                        </MudTd>
+                    </RowTemplate>
+                    <NoRecordsContent>
+                        <MudText>Không tìm thấy nhân viên nào cho lựa chọn hiện tại.</MudText>
+                    </NoRecordsContent>
+                </MudTable>
+            </MudPaper>
+        </MudTabPanel>
+
+        @* ============================================================================== *@
+        @* TAB 2: BÁO CÁO TỔNG HỢP CÔNG *@
+        @* ============================================================================== *@
+        <MudTabPanel Text="2. Báo Cáo Tổng Hợp Công" Icon="@Icons.Material.Filled.TrendingUp">
+
+            <MudText Typo="Typo.h5" Class="mb-4">Tổng hợp Công Lao Động</MudText>
+
+            <MudCard Elevation="2" Class="pa-4 mb-6">
+                <MudGrid AlignItems="AlignItems.Center">
+                    <MudItem xs="12" sm="4" md="3">
+                        <MudSelect T="int" Label="Chọn Tháng" @bind-Value="SelectedMonth" AdornmentIcon="@Icons.Material.Filled.CalendarMonth">
+                            @foreach (var month in Enumerable.Range(1, 12))
+                            {
+                                <MudSelectItem Value="@month">Tháng @month</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="4" md="3">
+                        <MudSelect T="int" Label="Chọn Năm" @bind-Value="SelectedYear" AdornmentIcon="@Icons.Material.Filled.CalendarToday">
+                            @foreach (var year in Enumerable.Range(DateTime.Now.Year - 2, 5))
+                            {
+                                <MudSelectItem Value="@year">@year</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="12" sm="4" md="6" Class="d-flex justify-end">
+                        <MudButton Variant="Variant.Filled" Color="Color.Tertiary" OnClick="ExportReport" Size="Size.Large">
+                            <MudIcon Icon="@Icons.Material.Filled.Download" Class="mr-2" />
+                            Xuất báo cáo Excel
+                        </MudButton>
+                    </MudItem>
+                </MudGrid>
+            </MudCard>
+
+            @* BẢNG TỔNG HỢP CÔNG *@
+            <MudPaper Elevation="4">
+                <MudTable Items="@MonthlyReportData"
+                          Dense="true"
+                          Hover="true"
+                          Bordered="true"
+                          FixedHeader="true"
+                          Height="600px">
+                    <ToolBarContent>
+                        <MudText Typo="Typo.subtitle1" Class="font-weight-bold">Báo cáo Tháng @SelectedMonth/@SelectedYear</MudText>
+                        <MudSpacer />
+                        <MudTextField T="string" Placeholder="Tìm theo Tên hoặc ID" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0" />
+                    </ToolBarContent>
+                    <HeaderContent>
+                        <MudTh>ID</MudTh>
+                        <MudTh>Họ và Tên</MudTh>
+                        <MudTh>Phân Xưởng</MudTh>
+                        <MudTh>Tổng Công Chuẩn</MudTh>
+                        <MudTh>TỔNG CÔNG QUY ĐỔI</MudTh>
+                        <MudTh>Nghỉ Phép</MudTh>
+                        <MudTh>Vắng Mặt</MudTh>
+                        <MudTh>Công Thừa/Thiếu</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="ID">@context.EmployeeId</MudTd>
+                        <MudTd DataLabel="Họ và Tên">@context.EmployeeName</MudTd>
+                        <MudTd DataLabel="Phân Xưởng">@context.Department</MudTd>
+                        <MudTd DataLabel="Tổng Công Chuẩn">@context.StandardDays.ToString("F1")</MudTd>
+                        <MudTd DataLabel="Tổng Công Quy Đổi">
+                            <MudChip T="object" Color="Color.Success" Size="Size.Small" Class="font-weight-bold">
+                                @context.ActualStandardizedCông.ToString("F1")
+                            </MudChip>
+                        </MudTd>
+                        <MudTd DataLabel="Nghỉ Phép">@context.LeaveDays.ToString("F1")</MudTd>
+                        <MudTd DataLabel="Vắng Mặt">@context.AbsentDays.ToString("F1")</MudTd>
+                        <MudTd DataLabel="Công Thừa/Thiếu">
+                            <MudChip T="object" Color="@(context.ExcessDeficitDays >= 0 ? Color.Success : Color.Warning)" Size="Size.Small">
+                                @context.ExcessDeficitDays.ToString("F1")
+                            </MudChip>
+                        </MudTd>
+                    </RowTemplate>
+                    <FooterContent>
+                        <MudTh Style="font-weight: bold;" colspan="3">TỔNG CỘNG</MudTh>
+                        <MudTh Style="font-weight: bold;">@MonthlyReportData.Sum(x => x.StandardDays).ToString("F1")</MudTh>
+                        <MudTh Style="font-weight: bold;">@MonthlyReportData.Sum(x => x.ActualStandardizedCông).ToString("F1")</MudTh>
+                        <MudTh Style="font-weight: bold;">@MonthlyReportData.Sum(x => x.LeaveDays).ToString("F1")</MudTh>
+                        <MudTh Style="font-weight: bold;">@MonthlyReportData.Sum(x => x.AbsentDays).ToString("F1")</MudTh>
+                        <MudTh style="font-weight: bold;">@MonthlyReportData.Sum(x => x.ExcessDeficitDays).ToString("F1")</MudTh>
+                    </FooterContent>
+                </MudTable>
+            </MudPaper>
+        </MudTabPanel>
+
+    </MudTabs>
+</MudContainer>
+
+@code {
+    // [Phần code @code không thay đổi]
+
+    // ==================================================================================
+    // 1. CẤU HÌNH HỆ SỐ CÔNG VIỆC (ĐỔI TÊN TỪ WorkShift THÀNH WorkType)
+    // ==================================================================================
+    public class WorkType
+    {
+        public string Name { get; set; } = string.Empty;
+        public string Key { get; set; } = string.Empty;
+        public double Coefficient { get; set; } // Hệ số quy đổi công (chỉ dùng cho công ca/tăng ca)
+    }
+
+    private List<WorkType> AvailableWorkTypes = new List<WorkType>
+    {
+        new WorkType { Name = "Không làm (0x)", Key = "NONE", Coefficient = 0.0 },
+        new WorkType { Name = "Công Ca 1", Key = "CA1", Coefficient = 1.0 },
+        new WorkType { Name = "Công Ca 2", Key = "CA2", Coefficient = 1.1 },
+        new WorkType { Name = "Công Ca 3 (Đêm)", Key = "CA3", Coefficient = 1.3 },
+        new WorkType { Name = "Tăng ca Ngày", Key = "OTN", Coefficient = 1.5 },
+        new WorkType { Name = "Tăng ca Đêm", Key = "OTD", Coefficient = 1.8 },
+        new WorkType { Name = "CÔNG KHOÁN", Key = "CONG_KHOAN", Coefficient = 1.0 } // Hệ số nền 1.0 (sẽ được nhân với Định mức và % HT)
+    };
+
+    private List<string> AvailableTeams = new List<string> { "Tổ Lắp Ráp A", "Tổ Hàn B", "Tổ Kiểm Tra QC" };
+    private List<string> AvailablePositions = new List<string> { "Công nhân", "Tổ trưởng", "Kỹ thuật viên" };
+
+
+    // ==================================================================================
+    // 2. CHẤM CÔNG TRỰC TIẾP VIEWMODELS & LOGIC
+    // ==================================================================================
+
+    public class EmployeeAttendanceModel
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = string.Empty;
+        public string Department { get; set; } = string.Empty;
+        public string Team { get; set; } = string.Empty;
+        public string Position { get; set; } = string.Empty;
+        public string Status { get; set; } = "Vắng mặt";
+        public string Note { get; set; } = string.Empty;
+
+        // 🌟 THAY THẾ ActualShiftKey BẰNG ActualWorkTypeKey 🌟
+        public string ActualWorkTypeKey { get; set; } = "NONE";
+
+        // 🌟 THUỘC TÍNH MỚI CHO CÔNG KHOÁN 🌟
+        public double PieceworkUnitWork { get; set; } = 1.0; // Định mức công khoán (ví dụ: 1.0 công/đơn vị)
+        public double PieceworkCompletionPercentage { get; set; } = 100.0; // Tỷ lệ hoàn thành (tối đa 150%)
+
+
+        public double StandardizedWorkDay
+        {
+            get
+            {
+                // Nếu không đi làm hoặc loại công là NONE, công bằng 0
+                if (Status != "Đi làm" && Status != "Đi muộn" && ActualWorkTypeKey == "NONE")
+                {
+                    return 0.0;
+                }
+
+                // 1. Công Khoán
+                if (ActualWorkTypeKey == "CONG_KHOAN")
+                {
+                    double ratio = Math.Clamp(PieceworkCompletionPercentage / 100.0, 0.0, 5.0); // Giới hạn tỷ lệ hoàn thành
+                    double baseWork = (Status == "Đi làm") ? PieceworkUnitWork : PieceworkUnitWork * 0.8; // Trừ công cơ bản nếu đi muộn
+
+                    return Math.Round(baseWork * ratio, 2);
+                }
+                
+                // 2. Công Ca/Tăng Ca
+                var coefficient = GetWorkTypeCoefficient(ActualWorkTypeKey);
+                double baseWorkNormal = (Status == "Đi làm") ? 1.0 : 0.8; // Công cơ sở (1.0 nếu đi làm, 0.8 nếu đi muộn)
+
+                return Math.Round(baseWorkNormal * coefficient, 2);
+            }
+        }
+
+        private static double GetWorkTypeCoefficient(string key) => key switch
+        {
+            "CA1" => 1.0,
+            "CA2" => 1.1,
+            "CA3" => 1.3,
+            "OTN" => 1.5,
+            "OTD" => 1.8,
+            // Công khoán sẽ tính logic riêng
+            "CONG_KHOAN" => 1.0, 
+            _ => 0.0
+        };
+    }
+
+    private DateTime? SelectedDate { get; set; } = DateTime.Today;
+    private string SelectedDepartment { get; set; } = "Tất cả Phân xưởng";
+    private string SelectedTeam { get; set; } = "Tất cả Tổ";
+    private string SelectedPosition { get; set; } = "Tất cả Vị trí";
+    // Đổi tên biến lọc để phù hợp với WorkType
+    private string SelectedTypeForFilter { get; set; } = "Tất cả Loại công"; 
+    private bool IsSaving { get; set; } = false;
+    private List<EmployeeAttendanceModel> Employees = new List<EmployeeAttendanceModel>();
+
+    // Thuộc tính tổng hợp (Cập nhật để sử dụng dữ liệu đã lọc)
+    private int TotalEmployeesFiltered => FilteredEmployees.Count();
+    private double TotalStandardizedWorkFiltered => FilteredEmployees.Sum(e => e.StandardizedWorkDay);
+    private int AbsentCountFiltered => FilteredEmployees.Count(e => e.Status == "Vắng mặt" || e.Status == "Nghỉ phép");
+
+    private List<string> AttendanceStatuses = new List<string>
+    {
+        "Đi làm", "Vắng mặt", "Nghỉ phép", "Đi muộn", "Ca khác"
+    };
+
+    // LOGIC LỌC TỔNG HỢP
+    private IEnumerable<EmployeeAttendanceModel> FilteredEmployees
+    {
+        get
+        {
+            var query = Employees.AsEnumerable();
+
+            if (SelectedDepartment != "Tất cả Phân xưởng")
+            {
+                query = query.Where(e => e.Department == SelectedDepartment);
+            }
+
+            if (SelectedTeam != "Tất cả Tổ")
+            {
+                query = query.Where(e => e.Team == SelectedTeam);
+            }
+
+            if (SelectedPosition != "Tất cả Vị trí")
+            {
+                query = query.Where(e => e.Position == SelectedPosition);
+            }
+
+            // Lọc theo Loại Công/Ca (MỚI)
+            if (SelectedTypeForFilter != "Tất cả Loại công")
+            {
+                query = query.Where(e => e.ActualWorkTypeKey == SelectedTypeForFilter);
+            }
+
+            return query;
+        }
+    }
+
+
+    // ==================================================================================
+    // 3. BÁO CÁO TỔNG HỢP VIEWMODELS & LOGIC
+    // ==================================================================================
+
+    public class MonthlyReportModel
+    {
+        public int EmployeeId { get; set; }
+        public string EmployeeName { get; set; } = string.Empty;
+        public string Department { get; set; } = string.Empty;
+        public double StandardDays { get; set; }
+        public double ActualStandardizedCông { get; set; }
+        public double LeaveDays { get; set; }
+        public double AbsentDays { get; set; }
+
+        public double ExcessDeficitDays => Math.Round(ActualStandardizedCông - StandardDays, 1);
+    }
+
+    private int SelectedMonth { get; set; } = DateTime.Now.Month;
+    private int SelectedYear { get; set; } = DateTime.Now.Year;
+    private List<MonthlyReportModel> MonthlyReportData = new List<MonthlyReportModel>();
+
+
+    // ==================================================================================
+    // LIFECYCLE VÀ KHỞI TẠO DỮ LIỆU
+    // ==================================================================================
+
+    protected override void OnInitialized()
+    {
+        Random rand = new Random();
+        for (int i = 1; i <= 50; i++)
+        {
+            // Khởi tạo công khoán và công ca luân phiên
+            var workTypeKey = i % 4 == 0 ? "CONG_KHOAN" : (i % 3 == 0 ? "CA3" : "CA1");
+            var status = i % 5 == 0 ? "Nghỉ phép" : "Đi làm";
+            
+            Employees.Add(new EmployeeAttendanceModel
+            {
+                Id = 1000 + i,
+                Name = $"Nhân viên {i:00}",
+                Department = i % 2 == 0 ? "Phân xưởng A" : "Phân xưởng B",
+                Team = AvailableTeams[rand.Next(AvailableTeams.Count)],
+                Position = AvailablePositions[rand.Next(AvailablePositions.Count)],
+                Status = status,
+                ActualWorkTypeKey = workTypeKey,
+                // Thiết lập giá trị mặc định cho Công Khoán
+                PieceworkUnitWork = workTypeKey == "CONG_KHOAN" ? (i % 2 == 0 ? 1.5 : 0.8) : 1.0,
+                PieceworkCompletionPercentage = workTypeKey == "CONG_KHOAN" ? (i % 4 == 0 ? 110.0 : 95.0) : 100.0,
+                Note = i % 7 == 0 ? "Có đơn xin nghỉ" : string.Empty
+            });
+        }
+
+        GenerateMockReportData();
+    }
+
+    // ==================================================================================
+    // LOGIC CHO TAB BÁO CÁO TỔNG HỢP
+    // ==================================================================================
+
+    private void GenerateMockReportData()
+    {
+        Random rand = new Random();
+        MonthlyReportData = Employees.Select(e =>
+        {
+            double standard = 22.0;
+            double leave = Math.Round(rand.NextDouble() * 3, 1);
+            double absent = Math.Round(rand.NextDouble() * 1.5, 1);
+
+            // Công quy đổi mockup (chỉ để hiển thị báo cáo mẫu)
+            double actualDaysNormal = standard - leave - absent;
+            if (actualDaysNormal < 0) actualDaysNormal = 0;
+
+            // Giả lập tính toán phức tạp hơn (Công ca + Công khoán)
+            double actualStandardizedCông;
+            if (e.ActualWorkTypeKey == "CONG_KHOAN")
+            {
+                actualStandardizedCông = Math.Round(actualDaysNormal * 0.5 + 
+                                                     (actualDaysNormal * 0.5 * e.PieceworkUnitWork * (e.PieceworkCompletionPercentage/100.0)), 1);
+            }
+            else
+            {
+                actualStandardizedCông = Math.Round(
+                (actualDaysNormal * 0.66 * 1.0) + (actualDaysNormal * 0.34 * 1.3), 1
+            );
+            }
+            
+
+            return new MonthlyReportModel
+            {
+                EmployeeId = e.Id,
+                EmployeeName = e.Name,
+                Department = e.Department,
+                StandardDays = standard,
+                LeaveDays = leave,
+                AbsentDays = absent,
+                ActualStandardizedCông = actualStandardizedCông
+            };
+        }).ToList();
+
+        StateHasChanged();
+    }
+
+    private void ExportReport()
+    {
+        Snackbar.Add($"Đang chuẩn bị xuất báo cáo Tháng {SelectedMonth}/{SelectedYear} ra file Excel...", Severity.Info);
+    }
+
+    // ==================================================================================
+    // LOGIC CHUNG
+    // ==================================================================================
+
+    private async Task SaveAttendance()
+    {
+        IsSaving = true;
+        await Task.Delay(1500);
+
+        IsSaving = false;
+        Snackbar.Add($"Đã lưu chấm công thành công cho ngày {SelectedDate?.ToString("dd/MM/yyyy")}! Tổng công quy đổi: {TotalStandardizedWorkFiltered.ToString("F2")}", Severity.Success);
+    }
+
+    // HÀM HỖ TRỢ HIỂN THỊ MÀU
+    private string GetStatusCssColor(string status) => status switch
+    {
+        "Đi làm" => "var(--mud-palette-success-lighten)",
+        "Vắng mặt" => "var(--mud-palette-error-lighten)",
+        "Nghỉ phép" => "var(--mud-palette-warning-lighten)",
+        "Đi muộn" => "var(--mud-palette-info-lighten)",
+        "Ca khác" => "var(--mud-palette-secondary-lighten)",
+        _ => "var(--mud-palette-grey-lighten)",
+    };
+}

@@ -1,0 +1,113 @@
+﻿
+@inject ILoaiCongService LoaiCongService
+@inject ISnackbar Snackbar
+@using SoGiaoCa.Application.DTOs.LoaiCong
+@using SoGiaoCa.Application.Interfaces.Services
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">@Title</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" Model="@Model" @bind-IsValid="@success">
+
+            <MudTextField @bind-Value="Model.Ten" For="@(() => Model.Ten)"
+                          Label="Tên Loại Công" Required="true"
+                          Variant="Variant.Outlined" Class="mt-3" />
+
+            <MudNumericField @bind-Value="Model.HeSoQuyDoiCong" For="@(() => Model.HeSoQuyDoiCong)"
+                             Label="Hệ Số Quy Đổi Công" Required="true" Min="0"
+                             Variant="Variant.Outlined" Class="mt-3" />
+
+            <MudSwitch @bind-Value="Model.IsDiLam" Color="Color.Primary" Class="mt-4">
+                @(Model.IsDiLam??false ? "Loại công tính khi ĐI LÀM" : "Loại công tính khi NGHỈ (Phép, bù, ốm...)")
+            </MudSwitch>
+  
+
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Hủy</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled"
+                   Disabled="!success" OnClick="Submit">
+            @SubmitButtonText
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    // Tham chiếu đến MudForm để kích hoạt Validate()
+    private MudForm _form;
+    private bool success;
+    [Parameter]
+    public LoaiCongFormModel Model { get; set; } = new();
+
+    [Parameter]
+    public EventCallback OnSaveSuccess { get; set; } // Không cần truyền model ngược lại
+
+    [Parameter]
+    public EventCallback OnCancel { get; set; }
+    [Parameter] public int? UserId { get; set; }
+    [Parameter] public string Gid { get; set; }
+    [Parameter] public string UserName { get; set; }
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; }
+    public string Title { get; set; } = "Thêm Loại Công Mới";
+    public string SubmitButtonText { get; set; } = "Lưu";
+
+
+    // ----------------------------------------------------
+    // LIFECYCLE METHOD
+    // ----------------------------------------------------
+    protected override async Task OnInitializedAsync()
+    {
+        if (Model.Id > 0)
+        {
+            // Edit Mode
+            try
+            {
+
+                Title = $"Sửa Loại Công: {Model.Ten}";
+                SubmitButtonText = "Cập nhật";
+            }
+            catch (Exception ex)
+            {
+                // Snackbar.Add($"Không tìm thấy dữ liệu: {ex.Message}", Severity.Error);
+                // MudDialog.Close(DialogResult.Ok(false)); // Đóng Dialog nếu lỗi
+            }
+        }
+    }
+
+    // ----------------------------------------------------
+    // ACTIONS
+    // ----------------------------------------------------
+    private void Cancel() => MudDialog.Cancel();
+
+    private async Task Submit()
+    {
+        await _form.Validate();
+        if (success)
+        {
+            try
+            {
+
+                if (Guid.TryParse(Gid, out Guid gidValue)) Model.SessionId = gidValue;
+                Model.Status = 1;
+                Model.UserId = UserId;            
+
+                await LoaiCongService.SaveAsync(Model);
+
+                // Đóng dialog và báo thành công
+                MudDialog.Close(DialogResult.Ok(true));
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Lỗi khi lưu dữ liệu: {ex.Message}", Severity.Error);
+
+            }
+            finally
+            {
+                await OnSaveSuccess.InvokeAsync();
+            }
+        }
+    }
+}

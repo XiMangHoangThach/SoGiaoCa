@@ -1,0 +1,1173 @@
+﻿@page "/"
+@using Microsoft.EntityFrameworkCore
+@using SoGiaoCa.Application.DTOs.CauHinhCa
+@using SoGiaoCa.Application.DTOs.ChucDanhToChucCaNhanCache
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using SoGiaoCa.Components.Pages.Base
+@using SoGiaoCa.Domain.Entities
+@using SoGiaoCa.Infrastructure.Data
+@inherits SgcManagerBase
+@inject IDbContextFactory<SGCDbContext> DbFactory
+@inject IJSRuntime JSRuntime
+@inject IDialogService DialogService
+@inject ICauHinhCaService CauHinhCaService
+@inject ICongViecChuanHoaService CongViecChuanService
+@inject IGiaoCaService GiaoCaService
+<style>
+    /* Rạch ròi từng dòng bản ghi */
+    .modern-table .mud-table-row {
+        border-bottom: 2px solid #f0f0f0 !important;
+    }
+
+        .modern-table .mud-table-row:nth-of-type(odd) {
+            background-color: #fafafa;
+        }
+
+        .modern-table .mud-table-row:hover {
+            background-color: #f4f6ff !important;
+        }
+
+    .locked-opacity {
+        opacity: 0.75;
+    }
+
+    .ton-dong-container {
+        border-radius: 12px;
+        border: 1px solid #ffecb3; /* Màu vàng nhạt */
+        background-color: #fffdf7;
+        overflow: hidden;
+    }
+
+    .ton-dong-header {
+        background: linear-gradient(90deg, #FF9800 0%, #FFB74D 100%);
+        padding: 10px 16px;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .ton-dong-item {
+        border-bottom: 1px dashed #ffe082;
+        padding: 12px;
+        transition: background 0.2s;
+    }
+
+        .ton-dong-item:hover {
+            background-color: #fff9e6;
+        }
+
+    .pending-card-container {
+        border-left: 6px solid var(--mud-palette-warning);
+        background-color: #fffdf5; /* Màu nền vàng rất nhẹ */
+        border-radius: 8px;
+        padding: 16px;
+        transition: all 0.3s ease;
+    }
+
+    .pending-item-card {
+        background: white;
+        border: 1px solid #f0f0f0;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        padding: 12px;
+    }
+
+        .pending-item-card:hover {
+            border-color: var(--mud-palette-warning);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+    .urgency-badge {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 4px;
+        text-transform: uppercase;
+    }
+</style>
+
+<MudContainer MaxWidth="MaxWidth.Large" Class="mt-2 mt-sm-4 pb-10">
+    @if (_isLocked)
+    {
+        <MudAlert Severity="Severity.Success" Variant="Variant.Filled" Class="mb-4 rounded-xl shadow" Icon="@Icons.Material.Filled.Lock">
+            PHIẾU ĐÃ ĐƯỢC XÁC NHẬN GIAO CA THỰC TẾ - DỮ LIỆU ĐÃ KHÓA
+        </MudAlert>
+    }
+
+    @* BỘ LỌC *@
+    <MudPaper Elevation="3" Class="@($"pa-4 mb-4 {(_isLocked ? "locked-opacity" : "")}")" Style="border-radius: 16px;">
+        <MudText Typo="Typo.h5" Class="mb-4" Color="Color.Primary"><b>TỔNG HỢP & GIAO CA</b></MudText>
+        <MudGrid Class="align-center">
+            <MudItem xs="6" sm="3">
+                <MudDatePicker Label="Ngày giao ca" Date="_ngayLamViec" DateChanged="OnDateChanged"
+                               DateFormat="dd/MM/yyyy" Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="_isLocked" />
+            </MudItem>
+            <MudItem xs="6" sm="3">
+                <MudSelect T="int" Label="Ca trực" Value="_selectedCaId" ValueChanged="OnCaChanged"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="_isLocked">
+                    @foreach (var ca in _listCauHinhCa)
+                    {
+                        <MudSelectItem Value="@ca.Id">@ca.TenCa</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="3">
+                <MudSelect T="int" Label="Vị trí quản lý" Value="_selectedViTriId" ValueChanged="OnViTriChanged"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" Disabled="_isLocked">
+                    <MudSelectItem Value="0">-- Tất cả vị trí --</MudSelectItem>
+                    @foreach (var vt in _listViTriDuocGiao)
+                    {
+                        <MudSelectItem Value="@vt.Id">@vt.TenViTri</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+
+
+
+            <MudItem xs="12" sm="3">
+                <MudSelect T="int?" Label="Chỉ định người nhận (Tùy chọn)"
+                           @bind-Value="_selectedNguoiNhanId"
+                           Variant="Variant.Outlined"
+                           Margin="Margin.Dense"
+                           Clearable="true"
+                           Disabled="_isLocked"
+                           Placeholder="-- Để trống nếu chưa xác định --">
+                    @foreach (var p in _listNguoiNhanPhuHop)
+                    {
+                        <MudSelectItem T="int?" Value="@p.PersonId">@p.FullName (@p.TitleName)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+
+
+
+        </MudGrid>
+    </MudPaper>
+
+    @* PHẦN 1: TỔNG HỢP HOẠT ĐỘNG *@
+    <MudExpansionPanels Class="@($"mb-4 shadow-sm {(_isLocked ? "locked-opacity" : "")}")" Style="border-radius: 16px; overflow:hidden;">
+        <MudExpansionPanel IsExpanded="true">
+            <TitleContent>
+                <MudText Typo="Typo.h6" Color="Color.Primary"><b>I. TỔNG HỢP HOẠT ĐỘNG TRONG CA</b></MudText>
+            </TitleContent>
+            <ChildContent>
+                <MudTable Items="@_listHoatDong" Dense="true" Class="modern-table" Context="hd" Elevation="0">
+                    <HeaderContent>
+                        <MudTh>Nội dung công việc & Người thực hiện</MudTh>
+                        <MudTh Style="width:120px">HT (%)</MudTh>
+                        <MudTh Style="width:80px">Thao tác</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Nội dung">
+                            <div class="d-flex flex-column gap-1">
+                                @if (_isLocked)
+                                {
+                                    <MudText Style="white-space: pre-wrap; word-break: break-word; font-weight: 500;">@hd.NoiDungHoatDong</MudText>
+                                }
+                                else
+                                {
+                                    <MudTextField @bind-Value="hd.NoiDungHoatDong" Lines="1" AutoGrow Variant="Variant.Outlined" Margin="Margin.Dense" />
+                                }
+                                @* Hiển thị danh sách nhân sự tham gia từ trường Description *@
+                                <MudText Typo="Typo.caption" Color="Color.Info">
+                                    <MudIcon Icon="@Icons.Material.Filled.People" Size="Size.Small" Class="mr-1" Style="vertical-align: middle;" />
+                                    <i>@hd.Description</i>
+                                </MudText>
+                            </div>
+                        </MudTd>
+                        <MudTd DataLabel="HT (%)">
+                            <div class="d-flex align-center gap-2">
+                                <MudNumericField @bind-Value="hd.TyLeHoanThanh" Min="0" Max="100" Margin="Margin.Dense" ReadOnly="_isLocked" Variant="Variant.Text" />
+                                @if (hd.TyLeHoanThanh < 100)
+                                {
+                                    <MudIcon Icon="@Icons.Material.Filled.Pending" Color="Color.Warning" Size="Size.Small" />
+                                }
+                                else
+                                {
+                                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Color="Color.Success" Size="Size.Small" />
+                                }
+                            </div>
+                        </MudTd>
+                        <MudTd>
+                            <div class="d-flex align-center">
+                                @* Nút chuyển sang tồn đọng: Chỉ hiện khi chưa xong và chưa khóa phiếu *@
+                                @if (!_isLocked && hd.TyLeHoanThanh < 100)
+                                {
+                                    <MudTooltip Text="Chuyển việc dở dang sang tồn đọng ca sau">
+                                        <MudIconButton Icon="@Icons.Material.Filled.AssignmentReturn"
+                                                       Color="Color.Warning"
+                                                       OnClick="@(() => MoveToTonDong(hd))"
+                                                       Size="Size.Small" />
+                                    </MudTooltip>
+                                }
+                                <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                               Color="Color.Error"
+                                               OnClick="@(() => _listHoatDong.Remove(hd))"
+                                               Disabled="_isLocked"
+                                               Size="Size.Small" />
+                            </div>
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+
+                @* --- VÙNG NHẬP HOẠT ĐỘNG MỚI (THAY THẾ FOOTER) --- *@
+                @if (!_isLocked)
+                {
+                    <MudPaper Elevation="0" Class="pa-3 mt-2 rounded-lg border-2 border-dashed mud-border-primary" Style="background-color: #fcfcfc;">
+                        <MudGrid Spacing="2" Class="align-center">
+                            <MudItem xs="12" sm="9">
+                                <MudTextField @bind-Value="_newActivityText"
+                                              Placeholder="Nhập thêm hoạt động phát sinh hoặc sự cố ngoài ý muốn..."
+                                              Lines="1"
+                                              AutoGrow
+                                              Variant="Variant.Outlined"
+                                              Margin="Margin.Dense"
+                                              Adornment="Adornment.Start"
+                                              AdornmentIcon="@Icons.Material.Filled.PostAdd"
+                                              OnKeyDown="@(e => { if (e.Key == "Enter") AddManualActivity(); })" />
+                            </MudItem>
+                            <MudItem xs="12" sm="3">
+                                <MudButton OnClick="AddManualActivity"
+                                           Color="Color.Primary"
+                                           Variant="Variant.Filled"
+                                           StartIcon="@Icons.Material.Filled.Add"
+                                           FullWidth="true"
+                                           Class="rounded-lg shadow-sm py-2">
+                                    THÊM HOẠT ĐỘNG
+                                </MudButton>
+                            </MudItem>
+                        </MudGrid>
+                    </MudPaper>
+                }
+
+            </ChildContent>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+
+    @* PHẦN 2: BÀN GIAO & TỒN ĐỌNG *@
+    <MudPaper Class="@($"pa-6 mb-6 {(_isLocked ? "locked-opacity" : "")}")"
+              Elevation="4"
+              Style="border-radius: 20px; border-top: 6px solid #594ae2; background: #fafafa;">
+
+        <MudText Typo="Typo.h6" Color="Color.Primary" Class="mb-4 d-flex align-center">
+            <MudIcon Icon="@Icons.Material.Filled.Assignment" Class="mr-2" />
+            <b>II. NỘI DUNG BÀN GIAO & VẤN ĐỀ TỒN ĐỌNG</b>
+        </MudText>
+
+        @* --- VÙNG GHI CHÚ BÀN GIAO --- *@
+        <div class="mb-6">
+            <MudText Typo="Typo.subtitle2" Class="mb-2 ml-1" Style="color: #666;">GHI CHÚ VẬN HÀNH TRONG CA</MudText>
+            <div class="d-flex gap-2 pa-2 rounded-xl bg-white border border-solid shadow-sm" style="border-color: #e0e0e0;">
+                @if (_isLocked)
+                {
+                    <div class="pa-4 w-100" style="background: #fdfdfd; border-radius: 12px; border: 1px solid #eee;">
+                        <MudText Style="white-space: pre-wrap; color: #333; line-height: 1.6;">@_ghiChuGiaoCa</MudText>
+                    </div>
+                }
+                else
+                {
+                    <MudTextField @bind-Value="_ghiChuGiaoCa"
+                                  Placeholder="Nhập nội dung bàn giao hoặc dùng giọng nói..."
+                                  Lines="3"
+                                  AutoGrow
+                                  Variant="Variant.Text"
+                                  DisableUnderLine="true"
+                                  Class="pa-2 flex-grow-1" />
+                    <div class="d-flex align-end pb-2 pr-2">
+                        <MudIconButton Icon="@Icons.Material.Filled.Mic"
+                                       Color="Color.Error"
+                                       OnClick="StartSpeechToText"
+                                       Style="background: #FFF0F0; border-radius: 50%; box-shadow: 0 2px 4px rgba(244, 67, 54, 0.2);" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        @* --- VÙNG TỒN ĐỌNG (THIẾT KẾ DẠNG CARD) --- *@
+        <div class="pa-4 rounded-xl" style="background: #FFF9E6; border: 1px solid #FFE082;">
+            <div class="d-flex align-center justify-space-between mb-3">
+                <div class="d-flex align-center">
+                    <MudIcon Icon="@Icons.Material.Filled.ReportProblem" Color="Color.Warning" Class="mr-2" />
+                    <MudText Style="color: #856404;"><b>VẤN ĐỀ TỒN ĐỌNG CHƯA XỬ LÝ</b></MudText>
+                </div>
+                @if (!_isLocked)
+                {
+                    <MudButton Variant="Variant.Filled"
+                               StartIcon="@Icons.Material.Filled.Add"
+                               Color="Color.Warning"
+                               OnClick="AddNewTonDong"
+                               Size="Size.Small"
+                               Class="rounded-pill px-4">THÊM MỚI</MudButton>
+                }
+            </div>
+
+            @if (_listTonDong == null || !_listTonDong.Any())
+            {
+                <div class="d-flex justify-center py-4">
+                    <MudText Typo="Typo.caption" Style="color: #B29339; font-style: italic;">Không có vấn đề tồn đọng nào được ghi nhận.</MudText>
+                </div>
+            }
+            else
+            {
+                @foreach (var td in _listTonDong)
+                {
+                    <div class="bg-white mb-2 pa-3 rounded-lg border border-solid d-flex flex-column gap-2"
+                         style="@(td.MucDoKhan == 2 ? "border-left: 6px solid #f44336;" : "border-left: 6px solid #ff9800;")">
+
+                        <div class="d-flex justify-space-between align-start">
+                            <div class="flex-grow-1">
+                                @if (_isLocked)
+                                {
+                                    <MudText Typo="Typo.body2" Style="white-space: pre-wrap;"><b>• @td.NoiDungTonDong</b></MudText>
+                                }
+                                else
+                                {
+                                    <MudTextField @bind-Value="td.NoiDungTonDong"
+                                                  Label="Nội dung vấn đề"
+                                                  Variant="Variant.Text"
+                                                  Margin="Margin.Dense"
+                                                  FullWidth="true" />
+                                }
+                            </div>
+                            @if (!_isLocked)
+                            {
+                                <MudIconButton Icon="@Icons.Material.Filled.Close"
+                                               Size="Size.Small"
+                                               Color="Color.Default"
+                                               OnClick="@(() => _listTonDong.Remove(td))" />
+                            }
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-4 align-center mt-1">
+                            <div style="width: 130px;">
+                                <MudSelect @bind-Value="td.MucDoKhan"
+                                           Label="Độ khẩn"
+                                           Dense
+                                           Margin="Margin.Dense"
+                                           Disabled="_isLocked"
+                                           Variant="Variant.Outlined">
+                                    <MudSelectItem Value="1">🟢 Bình thường</MudSelectItem>
+                                    <MudSelectItem Value="2">🔴 Khẩn cấp</MudSelectItem>
+                                </MudSelect>
+                            </div>
+                            <div style="width: 160px;">
+                                <MudSelect @bind-Value="td.TrangThaiXuLy"
+                                           Label="Trạng thái"
+                                           Dense
+                                           Margin="Margin.Dense"
+                                           Disabled="_isLocked"
+                                           Variant="Variant.Outlined">
+                                    <MudSelectItem Value="@("TonDong")">❌ Chưa xong</MudSelectItem>
+                                    <MudSelectItem Value="@("HoanThanh")">✅ Đã xong</MudSelectItem>
+                                    <MudSelectItem Value="@("HuyBo")">🚫 Kết thúc/Hủy</MudSelectItem>
+                                </MudSelect>
+                            </div>
+                            @if (td.MucDoKhan == 2 && td.TrangThaiXuLy == "TonDong")
+                            {
+                                <MudChip T="string" Color="Color.Error" Size="Size.Small" Variant="Variant.Text" Icon="@Icons.Material.Filled.PriorityHigh">Yêu cầu ca sau xử lý ngay</MudChip>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </MudPaper>
+
+    <div class="d-flex flex-column gap-4 mt-6">
+        @if (!_isLocked)
+        {
+            @* TRẠNG THÁI 1: NGƯỜI GIAO ĐANG SOẠN THẢO *@
+            <div class="d-flex gap-4">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" FullWidth="true" Size="Size.Large" OnClick="@(() => HandleSave(true))">LƯU NHÁP</MudButton>
+                <MudButton Variant="Variant.Filled" Color="Color.Success" FullWidth="true" Size="Size.Large" OnClick="@(() => HandleSave(false))">GIAO CA THỰC TẾ</MudButton>
+            </div>
+        }
+        else if (_statusPhieu == 2)
+        {
+            @* TRẠNG THÁI 2: ĐÃ GIAO - CHỜ NGƯỜI CA SAU XÁC NHẬN *@
+            @if (_canAccept)
+            {
+                <MudPaper Elevation="0" Class="pa-4 border-2 border-dashed mud-border-primary" Style="background-color: var(--mud-palette-background-grey);">
+                    <MudText Typo="Typo.subtitle2" Class="mb-2">XÁC NHẬN TIẾP NHẬN CA TRỰC</MudText>
+
+                    @* Ô nhập lý do dành cho người nhận *@
+                    <MudTextField @bind-Value="_lyDoReject" Label="Ghi chú hoặc Lý do trả lại"
+                                  Variant="Variant.Outlined" Lines="2" Class="mb-3"
+                                  Placeholder="Nhập nội dung nếu bạn cần trả lại phiếu để sửa đổi..." />
+
+                    <div class="d-flex gap-4">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Error" FullWidth="true" Size="Size.Large"
+                                   StartIcon="@Icons.Material.Filled.AssignmentReturn" OnClick="HandleReject">
+                            TRẢ LẠI PHIẾU
+                        </MudButton>
+
+                        <MudButton Variant="Variant.Filled" Color="Color.Info" FullWidth="true" Size="Size.Large"
+                                   StartIcon="@Icons.Material.Filled.HowToReg" OnClick="HandleAcceptance">
+                            XÁC NHẬN NHẬN CA
+                        </MudButton>
+                    </div>
+                </MudPaper>
+            }
+            else
+            {
+                <MudAlert Severity="Severity.Warning" Variant="Variant.Filled" Icon="@Icons.Material.Filled.HourglassEmpty">
+                    Phiếu đã giao thực tế. Đang chờ người ca sau xác nhận tiếp nhận...
+                </MudAlert>
+            }
+        }
+        else if (_statusPhieu == 3)
+        {
+            @* TRẠNG THÁI 3: HOÀN TẤT *@
+            <MudAlert Severity="Severity.Info" Variant="Variant.Filled" Icon="@Icons.Material.Filled.CheckCircle">
+                Ca trực đã được tiếp nhận bởi <b>@_tenNguoiNhan</b> lúc <b>@_thoiGianNhan?.ToString("HH:mm dd/MM/yyyy")</b>
+            </MudAlert>
+        }
+    </div>
+</MudContainer>
+
+@* ĐẶT DƯỚI CÙNG CỦA FILE *@
+<MudExpansionPanels Class="mt-8 mb-10">
+    <MudExpansionPanel Text="LỊCH SỬ LUÂN CHUYỂN PHIẾU" Icon="@Icons.Material.Filled.History" IsExpanded="true">
+        @if (_listHistory == null || !_listHistory.Any())
+        {
+            <MudText Typo="Typo.body2" Class="py-4" Align="Align.Center">Chưa có dữ liệu lịch sử cho phiếu này.</MudText>
+        }
+        else
+        {
+            <MudTimeline TimelinePosition="TimelinePosition.Start" Class="px-4">
+                @foreach (var item in _listHistory)
+                {
+                    <MudTimelineItem Color="@GetColorForStatus((short)item.TrangThaiTiepNhan)" Size="Size.Small">
+
+                        <ItemOpposite>
+                            <MudText Typo="Typo.caption" Color="Color.Secondary">
+                                @item.CreatedDate.ToString("HH:mm")<br />@item.CreatedDate.ToString("dd/MM/yyyy")
+                            </MudText>
+                        </ItemOpposite>
+                        <ItemContent>
+                            <MudText Typo="Typo.body2"><b>@GetStatusName((short)item.TrangThaiTiepNhan)</b></MudText>
+                            <MudText Typo="Typo.caption" Class="mud-text-secondary">
+                                Thực hiện: @GetUserNameFromHistory(item.CreatedBy)
+                            </MudText>
+                            @if (!string.IsNullOrEmpty(item.GhiChu))
+                            {
+                                <MudPaper Elevation="0" Class="pa-2 mt-2 mud-bg-background-grey" Style="border-left: 4px solid var(--mud-palette-primary);">
+                                    <MudText Typo="Typo.caption"><i>Nội dung: @item.GhiChu</i></MudText>
+                                </MudPaper>
+                            }
+                        </ItemContent>
+                    </MudTimelineItem>
+                }
+            </MudTimeline>
+        }
+    </MudExpansionPanel>
+</MudExpansionPanels>
+
+
+
+@code {
+    // Giữ nguyên toàn bộ phần @code của bạn
+    private DateTime? _ngayLamViec = DateTime.Today;
+    private int _selectedCaId;
+    private int _selectedViTriId;
+    private string _ghiChuGiaoCa = "";
+    private string _newActivityText = "";
+    private bool _isLocked = false;
+    private bool _isLoading = false;
+
+    private List<CauHinhCaViewModel> _listCauHinhCa = new();
+    private List<ViTriCongTac> _listViTriDuocGiao = new();
+    private List<GiaoCaHoatDongTrongCa> _listHoatDong = new();
+    private List<GiaoCaVanDeTonDong> _listTonDong = new();
+    private int? _selectedNguoiNhanId;
+    private List<OrganizationTitlePerson> _listNguoiNhanPhuHop = new();
+    private int _currentPersonId = 0;
+
+
+    private int _statusPhieu = 0; // 1: Nháp, 2: Đã Giao, 3: Đã Nhận
+    private string _tenNguoiNhan = "";
+    private DateTime? _thoiGianNhan;
+    private bool _canAccept = false;
+
+    protected override async Task LoadData()
+    {
+        if (_isLoading) return; // Chống chạy song song trong cùng 1 trang
+
+        _isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            // 1. Đợi MasterCache tải xong (Sử dụng Token để có thể ngắt Delay nếu chuyển trang)
+            int retry = 0;
+            while (!MasterCache.IsCacheLoaded && retry < 15)
+            {
+                await Task.Delay(400, _cts.Token);
+                retry++;
+            }
+
+            // 2. Load cấu hình vị trí (Hàm này bên trong phải dùng _cts.Token như đã sửa trước đó)
+            await LoadViTriDuocGiao();
+
+            // 3. NẠP DANH SÁCH CA TRỰC
+            _listCauHinhCa = ShiftHelper.GetList();
+
+            // Nếu Helper trống, gọi Service (Truyền Token vào Service)
+            if (_listCauHinhCa == null || !_listCauHinhCa.Any())
+            {
+                // Giả định Service của bạn có nhận CancellationToken
+                var caData = await CauHinhCaService.GetActiveAsync();
+                ShiftHelper.SetData(caData);
+                _listCauHinhCa = ShiftHelper.GetList();
+            }
+
+            // 4. Gán ca mặc định nếu chưa chọn
+            if (_selectedCaId == 0)
+            {
+                _selectedCaId = ShiftHelper.GetCurrent()?.Id ?? (_listCauHinhCa?.FirstOrDefault()?.Id ?? 0);
+            }
+
+            // 5. Đồng bộ PersonId từ lớp Base
+            _currentPersonId = CurrentPersonId;
+
+            // 6. Nạp dữ liệu chi tiết (Quan trọng: Các hàm này phải dùng _cts.Token)
+            await RefreshAllData();
+            await LoadNguoiNhanPhuHop();
+        }
+        catch (OperationCanceledException)
+        {
+            // Khi user chuyển trang nhanh, Task.Delay hoặc các hàm Async sẽ ném lỗi này.
+            // Chúng ta im lặng thoát ra vì trang cũ đã bị hủy (Dispose).
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("Lỗi nạp dữ liệu ca: " + ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+    private async Task LoadNguoiNhanPhuHop()
+    {
+        if (_selectedViTriId == 0)
+        {
+            _listNguoiNhanPhuHop.Clear();
+            return;
+        }
+
+        try
+        {
+            // 1. Khởi tạo context với Token từ lớp Base
+            using var context = await DbFactory.CreateDbContextAsync(_cts.Token);
+
+            // 2. Lấy danh sách PersonId (Truyền _cts.Token vào ToListAsync)
+            var personIds = await context.PersonViTriCongTacKipTrucVaiTros
+                .Where(x => x.ViTriCongTacId == _selectedViTriId && x.IsActive && x.VaiTroId == 1)
+                .Select(x => x.PersonId)
+                .Distinct()
+                .ToListAsync(_cts.Token); // <--- QUAN TRỌNG
+
+            // 3. Lọc danh sách tương ứng từ MasterCache (Xử lý trên RAM)
+            _listNguoiNhanPhuHop = MasterCache.AllPeople
+                .Where(p => personIds.Contains(p.PersonId))
+                .GroupBy(p => p.PersonId)
+                .Select(g => g.First())
+                .OrderBy(p => p.FullName)
+                .ToList();
+        }
+        catch (OperationCanceledException)
+        {
+            // Khi chuyển trang, truy vấn SQL sẽ bị hủy chủ động, bỏ qua lỗi này.
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi nạp danh sách nhân sự phù hợp: {ex.Message}", Severity.Error);
+        }
+    }
+    private void MoveToTonDong(GiaoCaHoatDongTrongCa hd)
+    {
+        if (hd == null) return;
+
+        var moiTonDong = new GiaoCaVanDeTonDong
+        {
+            NoiDungTonDong = $"[DỞ DANG]: {hd.NoiDungHoatDong} (Đạt {hd.TyLeHoanThanh}%)",
+            MucDoKhan = 1, // 1: Bình thường, 2: Khẩn
+            TrangThaiXuLy = "TonDong",
+            IsActive = true,
+            CreatedBy = UserId,
+            CreatedDate = DateTime.Now
+        };
+
+        _listTonDong.Add(moiTonDong);
+        Snackbar.Add("Đã sao chép nội dung vào mục tồn đọng.", Severity.Info);
+    }
+
+
+
+    private async Task RefreshAllData()
+    {
+        try
+        {
+            using var context = await DbFactory.CreateDbContextAsync(_cts.Token);
+
+            // 1. Tìm phiếu hiện tại (Sử dụng Token để có thể hủy truy vấn)
+            var phieuHienTai = await context.GiaoCas.AsNoTracking()
+                .FirstOrDefaultAsync(x => x.NgayGiaoCa == _ngayLamViec
+                                         && x.CaGiaoId == _selectedCaId
+                                         && x.ViTriCongTacId == _selectedViTriId, _cts.Token);
+
+            // 2. Cập nhật trạng thái cơ bản
+            _currentPhieuId = phieuHienTai?.Id ?? 0;
+            _statusPhieu = phieuHienTai?.Status ?? 0;
+            _isLocked = _statusPhieu >= 2;
+            _ghiChuGiaoCa = phieuHienTai?.Description ?? "";
+            _canAccept = false;
+
+            // 3. Xử lý logic theo trạng thái phiếu
+            if (phieuHienTai != null)
+            {
+                // A. Load danh sách hoạt động và tồn đọng (Thêm Token)
+                _listHoatDong = await context.GiaoCaHoatDongTrongCas.AsNoTracking()
+                    .Where(x => x.GiaoCaId == phieuHienTai.Id)
+                    .ToListAsync(_cts.Token);
+
+                _listTonDong = await context.GiaoCaVanDeTonDongs.AsNoTracking()
+                    .Where(x => x.GiaoCaId == phieuHienTai.Id)
+                    .ToListAsync(_cts.Token);
+
+                // B. Load lịch sử luân chuyển phiếu (Thêm Token)
+                _listHistory = await context.LichSuGiaoCas.AsNoTracking()
+                    .Where(x => x.GiaoCaId == phieuHienTai.Id)
+                    .OrderByDescending(x => x.CreatedDate)
+                    .ToListAsync(_cts.Token);
+
+                // C. Gán thông tin người nhận/chỉ định
+                _selectedNguoiNhanId = phieuHienTai.NguoiNhanId;
+
+                if (_statusPhieu == 3 && phieuHienTai.NguoiNhanId != null)
+                {
+                    var p = MasterCache.GetPersonFromCache(phieuHienTai.NguoiNhanId.Value);
+                    _tenNguoiNhan = p?.FullName ?? "N/A";
+                    _thoiGianNhan = phieuHienTai.ThoiGianGiao;
+                }
+
+                // D. KIỂM TRA QUYỀN NHẬN CA (Hàm con LoadNguoiNhanPhuHop đã được sửa dùng Token trước đó)
+                if (_statusPhieu == 2)
+                {
+                    await LoadNguoiNhanPhuHop();
+
+                    if (phieuHienTai.NguoiNhanId == _currentPersonId)
+                    {
+                        _canAccept = true;
+                    }
+                    else if (phieuHienTai.NguoiNhanId == null || phieuHienTai.NguoiNhanId == 0)
+                    {
+                        _canAccept = _listNguoiNhanPhuHop.Any(x => x.PersonId == _currentPersonId);
+                    }
+                }
+            }
+            else
+            {
+                // TRƯỜNG HỢP PHIẾU MỚI: Reset và tổng hợp lại từ đầu
+                _listHoatDong.Clear();
+                _listTonDong.Clear();
+                _listHistory.Clear();
+                _selectedNguoiNhanId = null;
+                _tenNguoiNhan = "";
+                _thoiGianNhan = null;
+
+                // Đảm bảo các hàm tổng hợp này cũng nhận hoặc sử dụng _cts.Token nội bộ
+
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Khi user chuyển trang nhanh, các truy vấn SQL đang chạy dở sẽ bị ngắt ở đây.
+            // Ta không cần log lỗi vì đây là hành động chủ động thoát trang.
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi làm mới dữ liệu: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            await TongHopDuLieuCa();
+            await LoadTonDongKeThua();
+            await LoadNguoiNhanPhuHop();
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleReject()
+    {
+        // 1. Kiểm tra lý do trả lại (Bắt buộc)
+        if (string.IsNullOrWhiteSpace(_lyDoReject))
+        {
+            await DialogService.ShowMessageBox("THÔNG BÁO", "Vui lòng nhập lý do trả lại vào ô ghi chú.", yesText: "Đã hiểu");
+            return;
+        }
+
+        var confirm = await DialogService.ShowMessageBox(
+            "XÁC NHẬN TRẢ LẠI",
+            "Bạn muốn trả lại phiếu này để người giao ca bổ sung/sửa đổi thông tin?",
+            yesText: "Đồng ý trả lại", noText: "Hủy");
+
+        if (confirm != true) return;
+
+        _isLoading = true;
+        // Sử dụng _cts.Token để có thể hủy tác vụ khi chuyển trang
+        using var context = await DbFactory.CreateDbContextAsync(_cts.Token);
+        using var trans = await context.Database.BeginTransactionAsync(_cts.Token);
+
+        try
+        {
+            // 2. Tìm phiếu (Truyền Token vào FirstOrDefaultAsync)
+            var phieu = await context.GiaoCas.FirstOrDefaultAsync(x =>
+                x.NgayGiaoCa == _ngayLamViec &&
+                x.CaGiaoId == _selectedCaId &&
+                x.ViTriCongTacId == _selectedViTriId &&
+                x.Status == 2, _cts.Token);
+
+            if (phieu != null)
+            {
+                var now = DateTime.Now;
+
+                // 3. Cập nhật bảng GiaoCa
+                phieu.Status = (short)1; // Chuyển về trạng thái Nháp
+                phieu.ModifiedDate = now;
+                phieu.ModifiedBy = UserId; // Đảm bảo khớp kiểu dữ liệu string/int
+
+                // Cộng dồn nội dung vào Description để người giao ca thấy lý do
+                phieu.Description += $"\n[Bị trả lại lúc {now:HH:mm}]: {_lyDoReject}";
+
+                // 4. Ghi vào bảng LichSuGiaoCa (Lưu Audit Trail)
+                var history = new LichSuGiaoCa
+                {
+                    GiaoCaId = phieu.Id,
+                    TrangThaiTiepNhan = (short)1, // 1: Trả lại/Yêu cầu sửa
+                    GhiChu = _lyDoReject,
+                    CreatedBy = UserId,
+                    CreatedDate = now,
+                    IsActive = true
+                };
+                context.LichSuGiaoCas.Add(history);
+
+                await context.SaveChangesAsync(_cts.Token);
+                await trans.CommitAsync(_cts.Token);
+
+                Snackbar.Add("Đã trả lại phiếu thành công!", Severity.Warning);
+
+                // 5. Reset biến và đồng bộ lại UI
+                _lyDoReject = "";
+                await RefreshAllData();
+            }
+            else
+            {
+                Snackbar.Add("Không tìm thấy phiếu hợp lệ hoặc phiếu đã thay đổi trạng thái.", Severity.Error);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Không làm gì cả khi tác vụ bị hủy do chuyển trang
+        }
+        catch (Exception ex)
+        {
+            if (trans != null) await trans.RollbackAsync();
+            var msg = ex.InnerException?.Message ?? ex.Message;
+            Snackbar.Add($"Lỗi khi trả lại phiếu: {msg}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task TongHopDuLieuCa()
+    {
+        try
+        {
+            _isLoading = true;
+            StateHasChanged();
+
+            // 1. Gọi Service lấy dữ liệu đã GroupBy và tính trung bình cộng TyLeHoanThanh
+            // Description lúc này chứa chuỗi ID: "101, 102"
+            var data = await GiaoCaService.GetHoatDongThongKeAsync(
+                _ngayLamViec ?? DateTime.Today,
+                _selectedCaId,
+                _selectedViTriId,
+                _cts.Token);
+
+            // 2. Mapping ID sang Tên tại Component (Tối ưu vì MasterCache nằm ở tầng UI)
+            foreach (var hd in data)
+            {
+                if (!string.IsNullOrEmpty(hd.Description))
+                {
+                    var names = hd.Description.Split(", ")
+                        .Select(s => int.TryParse(s, out int id) ? id : 0)
+                        .Select(id => MasterCache.AllPeople.FirstOrDefault(p => p.PersonId == id)?.FullName ?? $"ID:{id}");
+
+                    hd.Description = string.Join(", ", names.Distinct());
+                }
+            }
+
+            _listHoatDong = data;
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi tổng hợp hoạt động: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadTonDongKeThua()
+    {
+        if (_selectedViTriId == 0) return;
+        try
+        {
+            _isLoading = true;
+
+            _listTonDong = await GiaoCaService.GetTonDongKeThuaAsync(_selectedViTriId, _cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            // Im lặng thoát nếu user chuyển trang đột ngột
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi nạp dữ liệu tồn đọng: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+    private async Task HandleSave(bool isDraft)
+    {
+        if (_isLoading) return;
+
+        if (!isDraft)
+        {
+            var confirm = await DialogService.ShowMessageBox("XÁC NHẬN",
+                "Dữ liệu sẽ bị khóa sau khi giao ca thực tế. Bạn chắc chắn?",
+                yesText: "Xác nhận", noText: "Hủy");
+            if (confirm != true) return;
+        }
+
+        _isLoading = true;
+        using var context = await DbFactory.CreateDbContextAsync(_cts.Token);
+        using var trans = await context.Database.BeginTransactionAsync(_cts.Token);
+
+        try
+        {
+            var now = DateTime.Now;
+
+            // Xác định Ca Nhận (Ca tiếp theo)
+            var allCa = _listCauHinhCa.OrderBy(x => x.Id).ToList();
+            var currentIndex = allCa.FindIndex(x => x.Id == _selectedCaId);
+            var nextCa = allCa.ElementAtOrDefault(currentIndex + 1) ?? allCa.FirstOrDefault();
+
+            if (nextCa == null) throw new Exception("Không xác định được cấu hình ca nhận tiếp theo.");
+
+            // 1. Tìm hoặc tạo mới phiếu GiaoCa
+            var phieu = await context.GiaoCas
+                .FirstOrDefaultAsync(x => x.NgayGiaoCa == _ngayLamViec
+                                         && x.CaGiaoId == _selectedCaId
+                                         && x.ViTriCongTacId == _selectedViTriId, _cts.Token);
+
+            if (phieu == null)
+            {
+                phieu = new GiaoCa
+                {
+                    NgayGiaoCa = _ngayLamViec.Value,
+                    CaGiaoId = _selectedCaId,
+                    ViTriCongTacId = _selectedViTriId,
+                    CaNhanId = nextCa.Id,
+                    CreatedDate = now,
+                    CreatedBy = UserId,
+                    IsActive = true
+                };
+                context.GiaoCas.Add(phieu);
+            }
+            else
+            {
+                phieu.CaNhanId = nextCa.Id;
+            }
+
+            phieu.Status = isDraft ? (short)1 : (short)2;
+            phieu.Description = _ghiChuGiaoCa ?? "";
+            phieu.ModifiedDate = now;
+            phieu.ModifiedBy = UserId;
+            phieu.NguoiNhanId = _selectedNguoiNhanId;
+
+            // QUAN TRỌNG: Lưu GiaoCa trước để có Id cho các bảng con, tránh lỗi FK
+            await context.SaveChangesAsync(_cts.Token);
+
+            // 2. Xử lý bảng Hoạt động (Xóa cũ thêm mới)
+            var oldHd = await context.GiaoCaHoatDongTrongCas
+                .Where(x => x.GiaoCaId == phieu.Id).ToListAsync(_cts.Token);
+            context.GiaoCaHoatDongTrongCas.RemoveRange(oldHd);
+
+            foreach (var hd in _listHoatDong)
+            {
+                context.GiaoCaHoatDongTrongCas.Add(new GiaoCaHoatDongTrongCa
+                {
+                    GiaoCaId = phieu.Id,
+                    NoiDungHoatDong = hd.NoiDungHoatDong ?? "",
+                    TyLeHoanThanh = hd.TyLeHoanThanh,
+                    CreatedBy = UserId,
+                    CreatedDate = now,
+                    IsActive = true
+                });
+            }
+
+            // 3. Xử lý bảng Tồn đọng
+            foreach (var td in _listTonDong)
+            {
+                if (td.Id > 0)
+                {
+                    // TRƯỜNG HỢP KẾ THỪA: Tìm bản ghi gốc để update
+                    var exTd = await context.GiaoCaVanDeTonDongs
+                        .FirstOrDefaultAsync(x => x.Id == td.Id, _cts.Token);
+
+                    if (exTd != null)
+                    {
+                        exTd.NoiDungTonDong = td.NoiDungTonDong;
+                        exTd.KetQuaXuLy = td.KetQuaXuLy ?? ""; // Sửa lỗi NULL
+                        exTd.TrangThaiXuLy = td.TrangThaiXuLy;
+                        exTd.GiaoCaId = phieu.Id; // Gán về phiếu ca hiện tại
+
+                        if (td.TrangThaiXuLy == "HoanThanh" || td.TrangThaiXuLy == "HuyBo")
+                            exTd.GiaoCaGiaiQuyetId = phieu.Id;
+                        else
+                            exTd.GiaoCaGiaiQuyetId = null;
+
+                        exTd.ModifiedBy = UserId;
+                        exTd.ModifiedDate = now;
+                    }
+                }
+                else
+                {
+                    // TRƯỜNG HỢP PHÁT SINH MỚI: Khởi tạo mới hoàn toàn, không dùng object từ UI
+                    var newTd = new GiaoCaVanDeTonDong
+                    {
+                        GiaoCaId = phieu.Id,
+                        GiaoCaGocId = phieu.Id,
+                        NoiDungTonDong = td.NoiDungTonDong,
+                        KetQuaXuLy = td.KetQuaXuLy ?? "", // Sửa lỗi NULL
+                        TrangThaiXuLy = td.TrangThaiXuLy ?? "ChuaXong",
+                        CreatedBy = UserId,
+                        CreatedDate = now,
+                        IsActive = true
+                    };
+
+                    if (newTd.TrangThaiXuLy == "HoanThanh" || newTd.TrangThaiXuLy == "HuyBo")
+                        newTd.GiaoCaGiaiQuyetId = phieu.Id;
+
+                    context.GiaoCaVanDeTonDongs.Add(newTd);
+                }
+            }
+
+            await context.SaveChangesAsync(_cts.Token);
+            await trans.CommitAsync(_cts.Token);
+
+            await RefreshAllData();
+            Snackbar.Add(isDraft ? "Đã lưu nháp dữ liệu!" : "Đã xác nhận giao ca thực tế!", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            if (trans != null) await trans.RollbackAsync();
+            var msg = ex.InnerException?.Message ?? ex.Message;
+            Snackbar.Add($"Lỗi khi lưu dữ liệu: {msg}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+
+
+    private async Task HandleAcceptance()
+    {
+        // 1. Xác nhận hành động
+        var confirm = await DialogService.ShowMessageBox(
+            "XÁC NHẬN TIẾP NHẬN",
+            "Bạn xác nhận đã nắm bắt tình hình vận hành và đồng ý tiếp quản ca trực?",
+            yesText: "Đồng ý nhận ca",
+            noText: "Hủy");
+
+        if (confirm != true) return;
+
+        _isLoading = true;
+
+        // Khởi tạo context với Token từ lớp Base
+        using var context = await DbFactory.CreateDbContextAsync(_cts.Token);
+        using var trans = await context.Database.BeginTransactionAsync(_cts.Token);
+
+        try
+        {
+            // 2. Tìm phiếu ở trạng thái Đã giao (Status = 2) - Truyền Token
+            var phieu = await context.GiaoCas.FirstOrDefaultAsync(x =>
+                x.NgayGiaoCa == _ngayLamViec &&
+                x.CaGiaoId == _selectedCaId &&
+                x.ViTriCongTacId == _selectedViTriId &&
+                x.Status == 2, _cts.Token);
+
+            if (phieu != null)
+            {
+                var now = DateTime.Now;
+
+                // 3. Cập nhật thông tin nhận ca
+                phieu.Status = (short)3;
+                phieu.NguoiNhanId = _currentPersonId; // ID người đang đăng nhập
+                phieu.ThoiGianGiao = now;
+                phieu.ModifiedDate = now;
+                phieu.ModifiedBy = UserId; // Đảm bảo đồng bộ kiểu dữ liệu
+
+                // 4. Ghi vào bảng LichSuGiaoCa
+                var history = new LichSuGiaoCa
+                {
+                    GiaoCaId = phieu.Id,
+                    TrangThaiTiepNhan = (short)3,
+                    GhiChu = !string.IsNullOrWhiteSpace(_lyDoReject) ? _lyDoReject : "Xác nhận tiếp nhận ca trực",
+                    CreatedBy = UserId,
+                    CreatedDate = now,
+                    IsActive = true
+                };
+                context.LichSuGiaoCas.Add(history);
+
+                await context.SaveChangesAsync(_cts.Token);
+                await trans.CommitAsync(_cts.Token);
+
+                _lyDoReject = "";
+                Snackbar.Add("Tiếp nhận ca trực thành công!", Severity.Success);
+
+                // 5. Refresh lại dữ liệu (Hàm này đã có Token bên trong)
+                await RefreshAllData();
+            }
+            else
+            {
+                // Kiểm tra trạng thái thực tế để thông báo chính xác (Truyền Token)
+                var statusActual = await context.GiaoCas
+                    .Where(x => x.NgayGiaoCa == _ngayLamViec && x.CaGiaoId == _selectedCaId && x.ViTriCongTacId == _selectedViTriId)
+                    .Select(x => x.Status)
+                    .FirstOrDefaultAsync(_cts.Token);
+
+                if (statusActual == 3)
+                    Snackbar.Add("Phiếu này đã được tiếp nhận trước đó.", Severity.Warning);
+                else
+                    Snackbar.Add("Không tìm thấy phiếu ở trạng thái chờ bàn giao.", Severity.Warning);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Khi tác vụ bị hủy do chuyển trang, khối using sẽ tự động Rollback transaction
+        }
+        catch (Exception ex)
+        {
+            if (trans != null) await trans.RollbackAsync();
+            var msg = ex.InnerException?.Message ?? ex.Message;
+            Snackbar.Add($"Lỗi khi xác nhận nhận ca: {msg}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+
+
+    private void AddManualActivity() { if (!string.IsNullOrWhiteSpace(_newActivityText)) { _listHoatDong.Add(new GiaoCaHoatDongTrongCa { NoiDungHoatDong = _newActivityText, TyLeHoanThanh = 100 }); _newActivityText = ""; } }
+    private void AddNewTonDong() => _listTonDong.Add(new GiaoCaVanDeTonDong { TrangThaiXuLy = "TonDong", MucDoKhan = 1 });
+    private async Task OnDateChanged(DateTime? d) { _ngayLamViec = d; await RefreshAllData(); }
+    private async Task OnCaChanged(int id) { _selectedCaId = id; await RefreshAllData(); }
+    private async Task OnViTriChanged(int id) { _selectedViTriId = id; await RefreshAllData(); }
+    private async Task StartSpeechToText() { var text = await JSRuntime.InvokeAsync<string>("speechToText"); if (!string.IsNullOrEmpty(text)) _ghiChuGiaoCa += " " + text; }
+    private async Task LoadViTriDuocGiao()
+    {
+        try
+        {
+            // 1. Khởi tạo context với Token để có thể ngắt kết nối nếu người dùng chuyển trang
+            using var context = await DbFactory.CreateDbContextAsync(_cts.Token);
+
+            // 2. Lấy thông tin từ MasterCache (Xử lý trên RAM)
+            // Lưu ý: So sánh UserId (int) với x.UserId (thường là string trong Cache)
+            var me = MasterCache.AllPeople.FirstOrDefault(x => x.UserId == UserId);
+
+            if (me != null)
+            {
+                // 3. Lấy danh sách ID vị trí (Truyền Token vào ToListAsync)
+                var ids = await context.PersonViTriCongTacKipTrucVaiTros
+                    .Where(x => x.PersonId == me.PersonId && x.IsActive)
+                    .Select(x => x.ViTriCongTacId)
+                    .Distinct()
+                    .ToListAsync(_cts.Token);
+
+                // 4. Lấy chi tiết vị trí (Truyền Token vào ToListAsync)
+                _listViTriDuocGiao = await context.ViTriCongTacs
+                    .Where(x => ids.Contains(x.Id))
+                    .OrderBy(x => x.TenViTri) // Nên sắp xếp để UI ổn định
+                    .ToListAsync(_cts.Token);
+
+                // Tự động chọn nếu chỉ có duy nhất 1 vị trí
+                if (_listViTriDuocGiao.Count == 1)
+                {
+                    _selectedViTriId = _listViTriDuocGiao.First().Id;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Im lặng thoát nếu tác vụ bị hủy chủ động khi người dùng rời trang
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi nạp vị trí công tác: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+
+    private string _lyDoReject = ""; // Lưu nội dung nhập trong TextField
+    private List<LichSuGiaoCa> _listHistory = new(); // Danh sách lịch sử hiển thị Timeline
+    private int _currentPhieuId = 0;
+
+    // Thêm hàm bổ trợ hiển thị (Helper methods)
+    private Color GetColorForStatus(short status) => status switch
+    {
+        1 => Color.Error,   // Bị trả lại / Sửa đổi
+        2 => Color.Warning, // Đã giao
+        3 => Color.Success, // Đã tiếp nhận
+        _ => Color.Default
+    };
+
+    private string GetStatusName(short status) => status switch
+    {
+        1 => "TRẢ LẠI / SỬA ĐỔI",
+        2 => "ĐÃ GIAO CA THỰC TẾ",
+        3 => "ĐÃ TIẾP NHẬN CA",
+        _ => "KHÔNG XÁC ĐỊNH"
+    };
+
+    private string GetUserNameFromHistory(int userId)
+    {
+        // Tìm trong cache để lấy FullName từ UserId (hoặc PersonId tùy cấu hình của bạn)
+        var p = MasterCache.AllPeople.FirstOrDefault(x => x.UserId == userId);
+        return p?.FullName ?? userId.ToString();
+    }
+}

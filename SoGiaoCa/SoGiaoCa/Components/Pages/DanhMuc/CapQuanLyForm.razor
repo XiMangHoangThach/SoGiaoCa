@@ -1,0 +1,77 @@
+﻿@using SoGiaoCa.Application.DTOs.CapQuanLy
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+
+@inject ICapQuanLyService CapQuanLyService
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.Leaderboard" Class="mr-3" />
+            @(Model.Id == 0 ? "Thêm Cấp Quản Lý" : $"Sửa: {Model.TenCapQuanLy}")
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" @bind-IsValid="@_success">
+            <MudTextField  Label="Tên Cấp Quản Lý" @bind-Value="Model.TenCapQuanLy"
+                          Required="true" Variant="Variant.Outlined" Class="mt-4"
+                          RequiredError="Tên cấp quản lý là bắt buộc" />
+
+            <MudNumericField T="byte"
+                             Label="Giá Trị Cấp (1-100)"
+                             Value="Model.GiaTriCap"
+                             ValueChanged="@((byte val) => Model.GiaTriCap = val)"
+                             Required="true"
+                             Variant="Variant.Outlined"
+                             Class="mt-4"
+                             Min="(byte)1"
+                             Max="(byte)100" />
+
+            <MudTextField Label="Mô tả" @bind-Value="Model.Description"
+                          Lines="3" Variant="Variant.Outlined" Class="mt-4" />
+
+            <MudCheckBox T="bool" Checked="@(Model.IsActive ?? true)"
+                         CheckedChanged="@((bool val) => Model.IsActive = val)"
+                         Label="Đang hoạt động" Color="Color.Primary" />
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Hủy bỏ</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit" Disabled="@(_isBusy)">
+            @(_isBusy ? "Đang xử lý..." : "Lưu dữ liệu")
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public CapQuanLyFormModel Model { get; set; } = new();
+    [Parameter] public int UserId { get; set; }
+    [Parameter] public string? Gid { get; set; }
+    [Parameter] public EventCallback OnSaveSuccess { get; set; }
+
+    private MudForm _form = default!;
+    private bool _success;
+    private bool _isBusy = false;
+
+    private async Task Submit()
+    {
+        await _form.Validate();
+        if (!_success) return;
+
+        _isBusy = true;
+        try
+        {
+            Model.UserId = UserId;
+            if (Guid.TryParse(Gid, out Guid gid)) Model.SessionId = gid;
+            await CapQuanLyService.SaveAsync(Model);
+            Snackbar.Add("Lưu cấp quản lý thành công", Severity.Success);
+            await OnSaveSuccess.InvokeAsync();
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+        finally { _isBusy = false; }
+    }
+    private void Cancel() => MudDialog.Cancel();
+}

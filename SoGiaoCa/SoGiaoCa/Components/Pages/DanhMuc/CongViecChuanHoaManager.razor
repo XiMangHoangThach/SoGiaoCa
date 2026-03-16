@@ -1,0 +1,219 @@
+﻿@page "/danh-muc/cong-viec-chuan-hoa"
+@using HoangThach.AccountShared.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+@using SoGiaoCa.Application.DTOs
+@using SoGiaoCa.Application.DTOs.CongViecChuanHoa
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using SoGiaoCa.Application.Services
+@using SoGiaoCa.Domain.Entities
+
+@* Các service cần thiết cho Authen *@
+@inject AuthenticationService authenticationService
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+@inject ISharedService sharedSevice 
+
+@* Các service nghiệp vụ *@
+@inject ICongViecChuanHoaService _service
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<div class="container-fluid">
+    @if (_isLoading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" Class="my-7" />
+    }
+    else
+    {
+        <MudGrid>
+            <MudItem xs="12" md="4">
+                <MudPaper Class="pa-4" Elevation="3">
+                    <MudText Typo="Typo.h6" GutterBottom="true">Lịch sử nhập liệu</MudText>
+                    <MudTextField @bind-Value="_searchString" Placeholder="Tìm kiếm nội dung..." 
+                                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" 
+                                  Immediate="true" TextChanged="LoadSuggestions" Class="mb-3"/>
+                    
+                    <MudList T="string" Clickable="true" Style="max-height: 400px; overflow-y: auto">
+                        @foreach (var item in Suggestions)
+                        {
+                            <MudListItem OnClick="@(() => OpenCreateForm(item.NoiDung))">
+                                <div class="d-flex justify-content-between">
+                                    <MudText>@item.NoiDung</MudText>
+                                    <MudChip Size="Size.Small" Color="Color.Info">@item.TanSuat</MudChip>
+                                </div>
+                                <MudText Typo="Typo.caption" Color="Color.Tertiary">Nguồn: @item.Nguon</MudText>
+                            </MudListItem>
+                            <MudDivider />
+                        }
+                    </MudList>
+                </MudPaper>
+            </MudItem>
+
+            <MudItem xs="12" md="8">
+                <MudTable Items="DataList" Hover="true" Striped="true">
+                    <ToolBarContent>
+                        <MudText Typo="Typo.h6">Danh mục Công việc Chuẩn hóa</MudText>
+                        <MudSpacer />
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" 
+                                   OnClick="@(() => OpenCreateForm(null))">Thêm mới</MudButton>
+                    </ToolBarContent>
+                    <HeaderContent>
+                        <MudTh>Nội dung</MudTh>
+                        <MudTh>Số vị trí áp dụng</MudTh>
+                        <MudTh>Thao tác</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="Nội dung">@context.NoiDung</MudTd>
+                        <MudTd DataLabel="Vị trí">@context.SoLuongViTriApDung</MudTd>
+                        <MudTd>
+                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Warning" OnClick="@(() => OpenEditForm(context.Id))" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(() => Delete(context.Id))" />
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+            </MudItem>
+        </MudGrid>
+    }
+</div>
+
+@code {
+    // ==========================================
+    // 1. AUTHENTICATION LOGIC (Theo yêu cầu)
+    // ==========================================
+    private bool _isLoading = true;
+    private string _searchString = string.Empty;
+    private IDialogReference? _dialogReference;
+
+    [CascadingParameter] private Task<AuthenticationState>? authenticationState { get; set; }
+    private bool isAuthenticated = false;
+    public int? UserId = 0; // UserId lấy từ Token
+    public string? Gid = "";
+    private string? authMessage;
+    private string? UserName;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var token = await AuthService.CheckTokenAndRefresh(NavigationManager.BaseUri);
+            if (!string.IsNullOrEmpty(token))
+            {
+                await authenticationService.MarkUserAsAuthenticated(token, null);
+                var authState = await authenticationState;
+                var user = authState.User;
+                if (user.Identity is not null && user.Identity.IsAuthenticated && !string.IsNullOrEmpty(token))
+                {
+                    isAuthenticated = true;
+                    if (int.TryParse(user!.Claims.First().Value, out int parsedId))
+                    {
+                        UserId = parsedId;
+                    }
+                    else
+                    {
+                        UserId = 0; 
+                    }
+
+                    Gid = user.FindFirst(c => c.Type == "Gid")?.Value;
+                    UserName = user.FindFirst(c => c.Type == ClaimTypes.Name)?.Value;
+                    
+                    // Đã login thành công -> Load dữ liệu
+                    await LoadData();
+                    await LoadSuggestions();
+                    
+                    _isLoading = false; // Tắt loading
+                    StateHasChanged();
+                }
+                else
+                {
+                    NavigationManager.NavigateTo("/Logout");
+                }
+            }
+            else
+            {
+                NavigationManager.NavigateTo("/Logout");
+            }
+            StateHasChanged();
+        }
+    }
+
+    // ==========================================
+    // 2. BUSINESS LOGIC
+    // ==========================================
+    
+    private List<WorkStatisticDto> Suggestions = new();
+    private List<CongViecChuanHoaViewModel> DataList = new();
+    // Cache danh sách vị trí để truyền vào Form (Tránh load lại nhiều lần)
+    private List<ViTriCongTac> ViTriCache = new();
+
+    private async Task LoadData()
+    {
+        // Lấy danh sách công việc chuẩn hóa
+        DataList = await _service.GetAllAsync();
+        // Lấy danh sách vị trí từ Service (Master Data)
+        ViTriCache = await _service.GetViTriCongTacsAsync(); 
+    }
+
+    private async Task LoadSuggestions()
+    {
+        Suggestions = await _service.GetSuggestionsAsync(_searchString);
+    }
+
+    private async Task OpenCreateForm(string? suggestedContent)
+    {
+        var model = new CongViecChuanHoaFormModel { NoiDung = suggestedContent ?? "" };
+        model.ChiTietViTri.Add(new CongViecChuanHoaViTriConfigModel());
+        
+        await ShowDialog(model, "Thêm mới công việc");
+    }
+
+    private async Task OpenEditForm(int id)
+    {
+        var model = await _service.GetByIdAsync(id);
+        await ShowDialog(model, "Cập nhật công việc");
+    }
+
+    private async Task ShowDialog(CongViecChuanHoaFormModel model, string title)
+    {
+        var parameters = new DialogParameters 
+        { 
+            ["Model"] = model,
+            ["ViTriList"] = ViTriCache,
+            ["CurrentUserId"] = UserId, // Truyền UserId vào Form để lưu vết CreatedBy/ModifiedBy
+            ["Gid"]=Gid
+        };
+
+        var dialog = DialogService.Show<CongViecChuanHoaForm>(title, parameters);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            var dataToSave = (CongViecChuanHoaFormModel)result.Data;
+            
+            // Gọi Service Save, truyền UserId lấy được từ Token
+            var success = await _service.SaveAsync(dataToSave, UserId ?? 0); 
+            
+            if (success)
+            {
+                Snackbar.Add("Lưu thành công", Severity.Success);
+                await LoadData();
+            }
+            else
+            {
+                Snackbar.Add("Lỗi khi lưu dữ liệu. Vui lòng kiểm tra lại.", Severity.Error);
+            }
+        }
+    }
+
+    private async Task Delete(int id)
+    {
+        var confirm = await DialogService.ShowMessageBox("Xác nhận", "Bạn có chắc muốn xóa?", yesText:"Xóa", cancelText:"Hủy");
+        if (confirm == true)
+        {
+            await _service.DeleteAsync(id);
+            await LoadData();
+            Snackbar.Add("Đã xóa", Severity.Success);
+        }
+    }
+}

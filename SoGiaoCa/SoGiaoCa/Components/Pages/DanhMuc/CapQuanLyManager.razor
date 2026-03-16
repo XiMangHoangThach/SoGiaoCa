@@ -1,0 +1,103 @@
+﻿@page "/danh-muc/cap-quan-ly"
+@using Microsoft.AspNetCore.Components.Authorization
+@using SoGiaoCa.Application.DTOs.CapQuanLy
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using System.Security.Claims
+
+@inject ICapQuanLyService CapQuanLyService
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-4">
+    <MudText Typo="Typo.h5" Class="mb-4">⭐ Danh Mục Cấp Quản Lý</MudText>
+
+    <MudTable Items="@_items" Loading="@_loading" Dense="true" Hover="true" Bordered="true" Striped="true"
+              Filter="new Func<CapQuanLyViewModel, bool>(FilterFunc)">
+        <ToolBarContent>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => OpenForm())">Thêm Mới</MudButton>
+            <MudSpacer />
+            <MudTextField @bind-Value="_searchString" Placeholder="Tìm tên cấp quản lý..." Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh>Giá Trị Cấp</MudTh>
+            <MudTh>Tên Cấp Quản Lý</MudTh>
+            <MudTh>Mô Tả</MudTh>
+            <MudTh>Trạng Thái</MudTh>
+            <MudTh Style="text-align:right">Thao Tác</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Giá Trị">@context.GiaTriCap</MudTd>
+            <MudTd DataLabel="Tên"><b>@context.TenCapQuanLy</b></MudTd>
+            <MudTd DataLabel="Mô tả">@context.Description</MudTd>
+            <MudTd DataLabel="Trạng thái">
+                <MudChip T="string" Color="@(context.IsActive? Color.Success: Color.Error)" Size="Size.Small">
+                    @(context.IsActive ? "Hoạt động" : "Tạm dừng")
+                </MudChip>
+            </MudTd>
+            <MudTd Style="text-align:right">
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Info" OnClick="@(() => OpenForm(context.Id))" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="@(() => Delete(context.Id, context.TenCapQuanLy))" />
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+</MudContainer>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+    private List<CapQuanLyViewModel> _items = new();
+    private bool _loading = true;
+    private string _searchString = "";
+    private int _userId;
+    private string _gid = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var auth = await AuthState;
+            _userId = int.Parse(auth.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
+            _gid = auth.User.FindFirst("Gid")?.Value ?? "";
+            await LoadData();
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadData()
+    {
+        _loading = true;
+        _items = await CapQuanLyService.GetActiveAsync();
+        _loading = false;
+    }
+
+    private async Task OpenForm(int? id = null)
+    {
+        CapQuanLyFormModel model;
+        if (id.HasValue)
+            model = await CapQuanLyService.GetByIdForEditAsync(id.Value) ?? new();
+        else
+            model = new CapQuanLyFormModel();
+
+        var parameters = new DialogParameters
+        {
+            ["Model"] = model,
+            ["UserId"] = _userId,
+            ["Gid"] = _gid,
+            ["OnSaveSuccess"] = EventCallback.Factory.Create(this, LoadData)
+        };
+
+        await DialogService.ShowAsync<CapQuanLyForm>(id.HasValue ? "Sửa Cấp Quản Lý" : "Thêm Cấp Quản Lý", parameters, new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true });
+    }
+
+    private async Task Delete(int id, string name)
+    {
+        if ((await DialogService.ShowMessageBox("Xác nhận", $"Xóa cấp quản lý {name}?", "Xóa", "Hủy")) == true)
+        {
+            await CapQuanLyService.SoftDeleteAsync(id, _userId);
+            await LoadData();
+        }
+    }
+
+    private bool FilterFunc(CapQuanLyViewModel x) =>
+        string.IsNullOrWhiteSpace(_searchString) || x.TenCapQuanLy.Contains(_searchString, StringComparison.OrdinalIgnoreCase);
+}

@@ -1,0 +1,182 @@
+﻿@using MudBlazor
+@using SoGiaoCa.Application.DTOs.CauHinhCa
+@using SoGiaoCa.Application.DTOs.QuyTacXoayCa
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using SoGiaoCa.Domain.Entities
+
+@inject IQuyTacXoayCaService Service
+@inject ICauHinhCaService CauHinhCaService
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.SettingsBackupRestore" Class="mr-3" />
+            @(Model.Id == 0 ? "Thêm Quy Tắc Xoay Ca" : $"Sửa Quy Tắc: {Model.TenQuyTac}")
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" @bind-IsValid="@_formIsValid">
+            <MudGrid>
+                @* --- THÔNG TIN MASTER --- *@
+                <MudItem xs="6">
+                    <MudTextField @bind-Value="Model.MaQuyTac" Label="Mã Quy Tắc" Required="true" Margin="Margin.Dense" />
+                </MudItem>
+                <MudItem xs="6">
+                    <MudTextField @bind-Value="Model.TenQuyTac" Label="Tên Quy Tắc" Required="true" Margin="Margin.Dense" />
+                </MudItem>
+                <MudItem xs="6">
+                    <MudNumericField @bind-Value="Model.SoNgayTrongChuKy" Label="Số ngày/chu kỳ" Min="1" Required="true" Margin="Margin.Dense" />
+                </MudItem>
+                <MudItem xs="6" Class="d-flex align-center">
+                    <MudCheckBox @bind-Value="Model.IsActive" Label="Đang hoạt động" Color="Color.Primary" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="Model.Description" Label="Mô tả ghi chú" Lines="2" Margin="Margin.Dense" />
+                </MudItem>
+
+                @* --- THÔNG TIN CHI TIẾT (BUOC XOAY CA) --- *@
+                <MudItem xs="12">
+                    <div class="d-flex align-center justify-space-between mb-2">
+                        <MudText Typo="Typo.subtitle1"><b>Các bước trong chu kỳ</b></MudText>
+                        <MudButton StartIcon="@Icons.Material.Filled.Add" Variant="Variant.Outlined" 
+                                   Color="Color.Primary" Size="Size.Small" OnClick="AddStep">Thêm bước</MudButton>
+                    </div>
+                    
+                    <MudTable Items="@Model.BuocXoayCas" Dense="true" Bordered="true" Elevation="0">
+                        <HeaderContent>
+                            <MudTh Style="width:60px">Thứ tự</MudTh>
+                            <MudTh Style="width:120px">Loại bước</MudTh>
+                            <MudTh>Ca làm việc</MudTh>
+                            <MudTh Style="width:100px">Số ngày</MudTh>
+                            <MudTh Style="width:50px"></MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="Thứ tự">@context.ThuTu</MudTd>
+                            <MudTd DataLabel="Loại bước">
+                                <MudCheckBox @bind-Value="context.IsNgayNghi" Label="Ngày nghỉ" Dense="true" Color="Color.Secondary" />
+                            </MudTd>
+                            <MudTd DataLabel="Ca làm việc">
+                                @if (!context.IsNgayNghi)
+                                {
+                                    <MudSelect T="int?" @bind-Value="context.MaCaId" Placeholder="Chọn ca..." Dense="true" Margin="Margin.Dense">
+                                        @foreach (var ca in _listCauHinhCa)
+                                        {
+                                            <MudSelectItem Value="@((int?)ca.Id)">@ca.TenCa</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                }
+                                else
+                                {
+                                    <MudText Typo="Typo.caption" Color="Color.Default"><i>(Trống - Nghỉ)</i></MudText>
+                                }
+                            </MudTd>
+                            <MudTd DataLabel="Số ngày">
+                                <MudNumericField @bind-Value="context.SoNgayThucHien" Min="1" Margin="Margin.Dense" />
+                            </MudTd>
+                            <MudTd>
+                                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" 
+                                               Size="Size.Small" OnClick="@(() => RemoveStep(context))" />
+                            </MudTd>
+                        </RowTemplate>
+                        <NoRecordsContent>
+                            <MudText Align="Align.Center" Class="pa-4">Chưa có bước nào. Vui lòng thêm bước để tạo chu kỳ.</MudText>
+                        </NoRecordsContent>
+                    </MudTable>
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Hủy bỏ</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit" Disabled="_isBusy">
+            @(_isBusy ? "Đang xử lý..." : "Lưu dữ liệu")
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; }
+    [Parameter] public QuyTacXoayCaFormModel Model { get; set; } = new();
+    [Parameter] public int? UserId { get; set; }
+    [Parameter] public string Gid { get; set; } // SessionId từ Manager truyền sang
+    [Parameter] public EventCallback OnSaveSuccess { get; set; }
+
+    private bool _formIsValid;
+    private MudForm _form;
+    private bool _isBusy = false;
+    private List<CauHinhCaViewModel> _listCauHinhCa = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Load danh sách ca để chọn cho từng bước
+        var result = await CauHinhCaService.GetActiveAsync();
+        _listCauHinhCa = result.ToList();
+    }
+
+    private void AddStep()
+    {
+        Model.BuocXoayCas.Add(new BuocXoayCaFormModel 
+        { 
+            ThuTu = Model.BuocXoayCas.Count + 1,
+            SoNgayThucHien = 1,
+            IsNgayNghi = false 
+        });
+    }
+
+    private void RemoveStep(BuocXoayCaFormModel step)
+    {
+        Model.BuocXoayCas.Remove(step);
+        // Sắp xếp lại thứ tự sau khi xóa
+        for (int i = 0; i < Model.BuocXoayCas.Count; i++)
+        {
+            Model.BuocXoayCas[i].ThuTu = i + 1;
+        }
+    }
+
+    private async Task Submit()
+    {
+        await _form.Validate();
+        if (!_formIsValid) return;
+
+        // 1. Kiểm tra logic: Tổng số ngày trong các bước phải khớp với chu kỳ Master
+        var totalDays = Model.BuocXoayCas.Sum(x => x.SoNgayThucHien);
+        if (totalDays != Model.SoNgayTrongChuKy)
+        {
+            Snackbar.Add($"Lỗi: Tổng số ngày của các bước ({totalDays} ngày) phải bằng Số ngày trong chu kỳ ({Model.SoNgayTrongChuKy} ngày)!", Severity.Warning);
+            return;
+        }
+
+        // 2. Kiểm tra logic: Nếu không phải ngày nghỉ thì bắt buộc chọn Ca
+        if (Model.BuocXoayCas.Any(x => !x.IsNgayNghi && x.MaCaId == null))
+        {
+            Snackbar.Add("Vui lòng chọn Ca làm việc cho các ngày không phải ngày nghỉ!", Severity.Warning);
+            return;
+        }
+
+        _isBusy = true;
+        try
+        {
+            // Chuyển đổi SessionId
+            Guid sId = Guid.Empty;
+            if (!string.IsNullOrEmpty(Gid)) Guid.TryParse(Gid, out sId);
+
+            await Service.SaveAsync(Model, UserId, sId);
+            
+            Snackbar.Add("Lưu quy tắc xoay ca thành công!", Severity.Success);
+            await OnSaveSuccess.InvokeAsync();
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isBusy = false;
+        }
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

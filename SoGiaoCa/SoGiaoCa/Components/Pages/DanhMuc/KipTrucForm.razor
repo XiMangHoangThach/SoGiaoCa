@@ -1,0 +1,152 @@
+﻿@using MudBlazor
+@using SoGiaoCa.Application.DTOs.Common
+@using SoGiaoCa.Application.DTOs.KipTruc
+@using SoGiaoCa.Application.Interfaces
+@using SoGiaoCa.Application.DTOs
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@inherits SoGiaoCa.Components.Pages.Base.SgcManagerBase
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@(Id == 0 ? Icons.Material.Filled.Add : Icons.Material.Filled.Edit)" Class="mr-3 mb-n1" />
+            @Title
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" @bind-IsValid="@_success">
+            <MudGrid Spacing="2">
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" Label="Mã Kíp" @bind-Value="_model.MaKip"
+                                  Required="true" RequiredError="Mã kíp không được để trống" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudTextField T="string" Label="Tên Kíp" @bind-Value="_model.TenKip"
+                                  Required="true" RequiredError="Tên kíp không được để trống" />
+                </MudItem>
+                <MudItem xs="12">
+                    @* Sử dụng MasterCache để lấy danh sách Quy tắc xoay ca từ bộ nhớ đệm *@
+                    <MudSelect T="int?" Label="Quy tắc xoay ca" @bind-Value="_model.QuyTacXoayCaId"
+                               Required="true" RequiredError="Vui lòng chọn quy tắc xoay ca">
+                        @foreach (var item in _listQuyTac)
+                        {
+                            <MudSelectItem Value="@((int?)item.Id)">@item.Ten</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12">
+                    @* FIX LỖI EVENTCALLBACK: Bind trực tiếp vào DateTime? xử lý triệt để lỗi ép kiểu *@
+                    <MudDatePicker Label="Ngày bắt đầu chu kỳ"
+                                   @bind-Date="_model.NgayBatDauChuKy"
+                                   DateFormat="dd/MM/yyyy"
+                                   Editable="true"
+                                   Required="true"
+                                   RequiredError="Ngày bắt đầu là bắt buộc" />
+                </MudItem>
+                <MudItem xs="12">
+                    @* Thuộc tính Description kế thừa từ BaseEntity *@
+                    <MudTextField T="string" Label="Mô tả" @bind-Value="_model.Description"
+                                  Lines="3" Variant="Variant.Outlined" />
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Hủy bỏ</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled"
+                   Disabled="@(!_success || _processing)" OnClick="Submit">
+            @if (_processing)
+            {
+                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                <MudText Class="ms-2">Đang xử lý...</MudText>
+            }
+            else
+            {
+                <MudText>Lưu dữ liệu</MudText>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter] public int Id { get; set; }
+    [Parameter] public string Title { get; set; } = "Cập nhật kíp trực";
+
+    [Inject] private IKipTrucService KipTrucService { get; set; } = default!;
+    [Inject] private IQuyTacXoayCaService QuyTacService { get; set; } = default!;
+
+    private KipTrucFormModel _model = new();
+    private List<LookupDto> _listQuyTac = new();
+    private MudForm _form = default!;
+    private bool _success;
+    private bool _processing;
+
+    // LoadData từ SgcManagerBase: Tự động chạy sau khi xác thực xong
+    protected override async Task LoadData()
+    {
+        try
+        {
+            // 1. Lấy danh sách quy tắc cho dropdown (Sử dụng DTO chuẩn Id int)
+            _listQuyTac = await QuyTacService.GetLookupAsync();
+
+            // 2. Nếu là Edit (Id > 0), lấy dữ liệu từ DB
+            if (Id != 0)
+            {
+                var result = await KipTrucService.GetByIdForEditAsync(Id);
+                if (result != null)
+                {
+                    _model = result;
+                }
+                else
+                {
+                    Snackbar.Add("Không tìm thấy dữ liệu kíp trực", Severity.Warning);
+                    MudDialog.Cancel();
+                }
+            }
+            else
+            {
+                // Mặc định ngày bắt đầu cho kíp mới
+                _model.NgayBatDauChuKy = DateTime.Today;
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi tải form: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task Submit()
+    {
+        await _form.Validate();
+        if (_form.IsValid)
+        {
+            _processing = true;
+            try
+            {
+                // Sử dụng UserId kế thừa từ SgcManagerBase để truyền xuống tầng Service
+                var result = await KipTrucService.SaveAsync(_model, UserId);
+                if (result)
+                {
+                    Snackbar.Add("Lưu dữ liệu kíp trực thành công", Severity.Success);
+                    MudDialog.Close(DialogResult.Ok(true));
+                }
+                else
+                {
+                    Snackbar.Add("Lưu thất bại, vui lòng kiểm tra lại", Severity.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Lỗi xử lý: {ex.Message}", Severity.Error);
+            }
+            finally
+            {
+                _processing = false;
+            }
+        }
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

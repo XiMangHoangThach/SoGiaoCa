@@ -1,0 +1,204 @@
+﻿@page "/danh-muc/vi-tri-cong-tac"
+@using Microsoft.AspNetCore.Components.Authorization
+@using MudBlazor
+@using SoGiaoCa.Application.Interfaces.Services
+@using SoGiaoCa.Application.DTOs.ViTriCongTac
+@using System.Security.Claims
+@using SoGiaoCa.Domain.Entities
+
+
+@inject IDialogService DialogService
+@inject IViTriCongTacService ViTriCongTacService
+@inject ISnackbar Snackbar
+@inject NavigationManager NavigationManager
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-8">
+    <MudText Typo="Typo.h4" GutterBottom="true" Class="d-flex align-center">
+        <MudIcon Icon="@Icons.Material.Filled.BusinessCenter" Class="mr-3" Color="Color.Primary" />
+        Quản Lý Vị Trí Công Tác
+    </MudText>
+    <MudDivider Class="my-4" />
+
+    <MudCard Elevation="4">
+        <MudCardHeader>
+            <CardHeaderActions>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Add"
+                           OnClick="@(async () => await OpenFormDialog())">
+                    Thêm Vị Trí
+                </MudButton>
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Default"
+                           StartIcon="@Icons.Material.Filled.Refresh"
+                           OnClick="LoadData"
+                           Class="ml-2">
+                    Làm mới
+                </MudButton>
+            </CardHeaderActions>
+        </MudCardHeader>
+        <MudCardContent>
+            <MudTable Items="@_listData"
+                      Loading="@_isLoading"
+                      Dense="true"
+                      Hover="true"
+                      Bordered="true"
+                      Striped="true"
+                      Filter="new Func<ViTriCongTacViewModel, bool>(FilterFunc)">
+                <ToolBarContent>
+                    <MudSpacer />
+                    <MudTextField @bind-Value="_searchString"
+                                  Placeholder="Tìm kiếm tên vị trí, tổ chức..."
+                                  Adornment="Adornment.Start"
+                                  AdornmentIcon="@Icons.Material.Filled.Search"
+                                  IconSize="Size.Medium"
+                                  Class="mt-0" />
+                </ToolBarContent>
+                <HeaderContent>
+                    <MudTh>STT</MudTh>
+                    <MudTh><MudTableSortLabel SortBy="new Func<ViTriCongTacViewModel, object>(x => x.TenViTri)">Tên Vị Trí</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortBy="new Func<ViTriCongTacViewModel, object>(x => x.TenToChuc)">Tổ Chức Quản Lý</MudTableSortLabel></MudTh>
+                    <MudTh>Mô Tả</MudTh>
+                    <MudTh>Trạng Thái</MudTh>
+                    <MudTh Style="text-align:right">Thao Tác</MudTh>
+                </HeaderContent>
+                <RowTemplate>
+                    <MudTd DataLabel="STT">@(_listData.IndexOf(context) + 1)</MudTd>
+                    <MudTd DataLabel="Tên Vị Trí">
+                        <MudText Typo="Typo.body2" Color="Color.Primary"><b>@context.TenViTri</b></MudText>
+                    </MudTd>
+                    <MudTd DataLabel="Tổ Chức">@context.TenToChuc</MudTd>
+                    <MudTd DataLabel="Mô Tả">@context.Description</MudTd>
+                    <MudTd DataLabel="Trạng Thái">
+                        <MudChip T="string" Color="@(context.IsActive? Color.Success: Color.Error)" Size="Size.Small" Variant="Variant.Text">
+                            @context.TrangThai
+                        </MudChip>
+                    </MudTd>
+                    <MudTd DataLabel="Thao Tác" Style="text-align:right">
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                       Color="Color.Info"
+                                       Size="Size.Small"
+                                       OnClick="@(() => OpenFormDialog(context.Id))" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                       Color="Color.Error"
+                                       Size="Size.Small"
+                                       OnClick="@(() => OpenDeleteDialog(context.Id, context.TenViTri))" />
+                    </MudTd>
+                </RowTemplate>
+                <PagerContent>
+                    <MudTablePager InfoFormat="Hiển thị {first_item}-{last_item} trong tổng số {all_items}" RowsPerPageString="Số dòng mỗi trang:" />
+                </PagerContent>
+            </MudTable>
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+
+    private List<ViTriCongTacViewModel> _listData = new();
+    private bool _isLoading = true;
+    private string _searchString = "";
+    private int _userId;
+    private string _gid = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthState;
+        var user = authState.User;
+
+        // Lấy thông tin User từ Claim
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            _userId = int.Parse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
+            _gid = user.FindFirst("Gid")?.Value ?? "";
+        }
+
+        await LoadData();
+    }
+
+    private async Task LoadData()
+    {
+        _isLoading = true;
+        try
+        {
+            // GetActiveAsync đã bao gồm logic map tên Tổ chức từ Cache trong Service
+            _listData = await ViTriCongTacService.GetActiveAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi tải dữ liệu: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private bool FilterFunc(ViTriCongTacViewModel element)
+    {
+        if (string.IsNullOrWhiteSpace(_searchString)) return true;
+        if (element.TenViTri.Contains(_searchString, StringComparison.OrdinalIgnoreCase)) return true;
+        if (element.TenToChuc != null && element.TenToChuc.Contains(_searchString, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    private async Task OpenFormDialog(int? id = null)
+    {
+        var parameters = new DialogParameters();
+        var model = new ViTriCongTacFormModel { IsActive = true };
+
+        if (id.HasValue)
+        {
+            var detail = await ViTriCongTacService.GetByIdAsync(id.Value);
+            if (detail != null)
+            {
+                // Map từ ViewModel sang FormModel để edit
+                model = new ViTriCongTacFormModel
+                {
+                    Id = detail.Id,
+                    TenViTri = detail.TenViTri,
+                    Description = detail.Description,
+                    ToChucId = detail.ToChucId ?? 0,
+                    IsActive = detail.IsActive
+                };
+            }
+        }
+
+        parameters.Add(nameof(ViTriCongTacForm.Model), model);
+        parameters.Add(nameof(ViTriCongTacForm.UserId), _userId);
+        parameters.Add(nameof(ViTriCongTacForm.Gid), _gid);
+
+        // Callback khi Form lưu thành công
+        var callback = EventCallback.Factory.Create(this, LoadData);
+        parameters.Add(nameof(ViTriCongTacForm.OnSaveSuccess), callback);
+
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Small, FullWidth = true, BackdropClick = false };
+        var title = id.HasValue ? "Cập Nhật Vị Trí" : "Thêm Vị Trí Mới";
+
+        await DialogService.ShowAsync<ViTriCongTacForm>(title, parameters, options);
+    }
+
+    private async Task OpenDeleteDialog(int id, string tenViTri)
+    {
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.ExtraSmall };
+        var result = await DialogService.ShowMessageBox(
+            "Xác Nhận Xóa",
+            $"Bạn có chắc chắn muốn xóa vị trí công tác: {tenViTri}?",
+            yesText: "Xóa ngay", cancelText: "Hủy bỏ");
+
+        if (result == true)
+        {
+            try
+            {
+                await ViTriCongTacService.SoftDeleteAsync(id, _userId);
+                Snackbar.Add("Đã xóa vị trí thành công", Severity.Success);
+                await LoadData();
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Lỗi khi xóa: {ex.Message}", Severity.Error);
+            }
+        }
+    }
+}

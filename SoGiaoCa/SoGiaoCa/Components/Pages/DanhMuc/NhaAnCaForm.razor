@@ -1,0 +1,76 @@
+﻿@using SoGiaoCa.Application.DTOs.NhaAnCa
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@inject INhaAnCaService AppService
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.Restaurant" Class="mr-3 mb-n1" />
+            @(Model.Id == 0 ? "Thêm mới nhà ăn" : "Cập nhật nhà ăn")
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        @* Đặt id cho EditForm để liên kết với nút Submit ở ngoài DialogActions *@
+        <EditForm Model="@Model" id="nha-an-ca-form" OnValidSubmit="HandleSubmit">
+            <DataAnnotationsValidator />
+            <MudGrid>
+                <MudItem xs="12">
+                    <MudTextField Label="Tên nhà ăn" @bind-Value="Model.Ten" For="@(() => Model.Ten)" Required="true" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField Label="Địa điểm" @bind-Value="Model.DiaDiem" For="@(() => Model.DiaDiem)" />
+                </MudItem>
+                <MudItem xs="6">
+                    <MudNumericField Label="Số suất tối đa" @bind-Value="Model.SoLuongSuatAnToiDa" Min="0" />
+                </MudItem>
+                <MudItem xs="6" Class="d-flex align-center">
+                    <MudCheckBox T="bool" @bind-Checked="Model.IsActive" Color="Color.Primary" Label="Đang hoạt động" />
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField Label="Mô tả/Ghi chú" @bind-Value="Model.Description" Lines="2" />
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Hủy bỏ</MudButton>
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   ButtonType="ButtonType.Submit"
+                   Form="nha-an-ca-form">Lưu dữ liệu</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+
+    [Parameter] public NhaAnCaFormModel Model { get; set; } = new();
+
+    // ĐÂY LÀ PHẦN THIẾU GÂY RA LỖI:
+    [Parameter] public int UserId { get; set; }
+    [Parameter] public string? Gid { get; set; }
+    [Parameter] public EventCallback OnSaveSuccess { get; set; }
+
+    private async Task HandleSubmit()
+    {
+        // Sử dụng UserId được truyền từ Manager
+        var success = await AppService.SaveAsync(Model, UserId);
+
+        if (success)
+        {
+            Snackbar.Add("Lưu dữ liệu thành công", Severity.Success);
+            if (OnSaveSuccess.HasDelegate)
+            {
+                await OnSaveSuccess.InvokeAsync();
+            }
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        else
+        {
+            Snackbar.Add("Có lỗi xảy ra khi lưu dữ liệu", Severity.Error);
+        }
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

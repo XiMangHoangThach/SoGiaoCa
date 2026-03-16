@@ -1,0 +1,280 @@
+﻿@page "/danh-muc/quan-ly-loai-cong"
+@inject ILoaiCongService LoaiCongService
+@inject ISnackbar Snackbar
+@inject IDialogService DialogService
+@using HoangThach.AccountShared.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@using SoGiaoCa.Application.DTOs.LoaiCong
+@using SoGiaoCa.Application.Interfaces.Services
+@using System.Security.Claims
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-8">
+    <MudText Typo="Typo.h4" GutterBottom="true" Class="d-flex align-center">
+        <MudIcon Icon="@Icons.Material.Filled.BusinessCenter" Class="mr-3" Color="Color.Primary" />
+        Quản Lý Loại công
+    </MudText>
+    <MudCard Elevation="4">
+        <MudCardHeader>
+            <CardHeaderActions>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+                           OnClick="@(async () => await OpenFormDialog())">
+                    Thêm loại công
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Default" StartIcon="@Icons.Material.Filled.Refresh" OnClick="LoadData" Class="ml-2">
+                    Tải lại
+                </MudButton>
+            </CardHeaderActions>
+        </MudCardHeader>
+        <MudCardContent>
+            <MudTable Items="@_loaiCongs" Dense="true" Hover="true" Striped="true"
+                      Filter="new Func<LoaiCongViewModel, bool>(FilterFunc)" @bind-SelectedItems="_selectedItems">
+
+                <ToolBarContent>
+                    <MudTextField @bind-Value="_searchString" Placeholder="Tìm kiếm Mã ca/Tên ca..."
+                                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
+                                  IconSize="Size.Medium" Class="mt-0 flex-grow-1"></MudTextField>
+                </ToolBarContent>
+
+                <HeaderContent>
+                    <MudTh><MudTableSortLabel SortBy="new Func<LoaiCongViewModel, object>(x => x.Ten)">Tên loại công</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortBy="new Func<LoaiCongViewModel, object>(x => x.HeSoQuyDoiCong)">Hệ số quy đổi công</MudTableSortLabel></MudTh>
+                    <MudTh>Phân loại</MudTh> @* Thêm cột này *@
+                    <MudTh><MudTableSortLabel SortBy="new Func<LoaiCongViewModel, object>(x => x.ThuTuHienThi)">Thứ Tự</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortBy="new Func<LoaiCongViewModel, object>(x => x.TrangThaiText)">Trạng Thái</MudTableSortLabel></MudTh>
+                    <MudTh Style="width:100px;">Hành Động</MudTh>
+                </HeaderContent>
+
+                <RowTemplate>
+                    <MudTd DataLabel="Tên loại công">@context.Ten</MudTd>
+                    <MudTd DataLabel="Hệ số quy đổi công">@context.HeSoQuyDoiCong</MudTd>
+                    @* --- HIỂN THỊ TRẠNG THÁI IS DILAM --- *@
+                    <MudTd DataLabel="Phân loại">
+                        @if (context.IsDiLam)
+                        {
+                            <MudChip T="string" Variant="Variant.Text" Color="Color.Success" Size="Size.Small" Icon="@Icons.Material.Filled.CheckCircle">Đi làm</MudChip>
+                        }
+                        else
+                        {
+                            <MudChip T="string" Variant="Variant.Text" Color="Color.Error" Size="Size.Small" Icon="@Icons.Material.Filled.RemoveCircle">Nghỉ/Vắng</MudChip>
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="Thứ Tự">@context.ThuTuHienThi</MudTd>
+                    <MudTd DataLabel="Trạng Thái">
+                        <MudChip T="string" Color="@(context.IsActive? Color.Success: Color.Error)" Size="Size.Small">
+                            @context.TrangThaiText
+                        </MudChip>
+                    </MudTd>
+                    <MudTd Style="width:100px;" DataLabel="Hành Động">
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="@(async () => await OpenFormDialog(context.Id))" Color="Color.Info" AriaLabel="@($"Sửa ca {context.Ten }")" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="@(() => OpenDeleteDialog(context.Id, context.Ten))" AriaLabel="@($"Xóa ca {context.Ten}")" />
+                    </MudTd>
+                </RowTemplate>
+
+                <NoRecordsContent>
+                    <MudText>Không tìm thấy dữ liệu cấu hình ca làm việc.</MudText>
+                </NoRecordsContent>
+                <PagerContent>
+                    <MudTablePager />
+                </PagerContent>
+            </MudTable>
+        </MudCardContent>
+
+    </MudCard>
+
+</MudContainer>
+@code{
+  
+  
+    [Inject] private AuthenticationService authenticationService { get; set; }
+    [Inject] private IAuthService AuthService { get; set; }
+    [Inject] private NavigationManager NavigationManager { get; set; }
+    [Inject] private ISharedService sharedSevice { get; set; }
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+    private bool _isLoading = true;
+    private string _searchString = string.Empty;
+    private List<LoaiCongViewModel> _loaiCongs = new List<LoaiCongViewModel>();
+    public HashSet<LoaiCongViewModel> _selectedItems = new HashSet<LoaiCongViewModel>();
+    private bool isAuthenticated = false;
+    public int? UserId = 0;
+    public string? Gid = "";
+    private string? authMessage;
+    private string? UserName;
+    private IDialogReference? _dialogReference;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var token = await AuthService.CheckTokenAndRefresh(NavigationManager.BaseUri);
+            if (!string.IsNullOrEmpty(token))
+            {
+                await authenticationService.MarkUserAsAuthenticated(token, null);
+                var authState = await authenticationState;
+                var user = authState.User;
+
+                if (user.Identity is not null && user.Identity.IsAuthenticated && !string.IsNullOrEmpty(token))
+                {
+                    isAuthenticated = true;
+                    if (int.TryParse(user!.Claims.First().Value, out int parsedId))
+                    {
+                        UserId = parsedId;
+                    }
+                    else
+                    {
+                        UserId = 0; // Hoặc giá trị mặc định
+                    }
+
+                    Gid = user.FindFirst(c => c.Type == "Gid")?.Value;
+                    UserName = user.FindFirst(c => c.Type == ClaimTypes.Name)?.Value;
+                    StateHasChanged();
+                }
+                else
+                {
+                    NavigationManager.NavigateTo("/Logout");
+                }
+            }
+            else
+            {
+                NavigationManager.NavigateTo("/Logout");
+            }
+            StateHasChanged();
+        }
+    }
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+    private async Task LoadData()
+    {
+        _isLoading = true;
+        try
+        {
+            var result  = await LoaiCongService.GetAllActiveAsync();
+            _loaiCongs = result
+                .Select((item, index) =>
+                {
+                    item.ThuTuHienThi = index + 1; // Gán số thứ tự từ 1
+                    return item;
+                })
+                .ToList();
+            Snackbar.Add("Tải dữ liệu thành công.", Severity.Success);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi tải dữ liệu: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+    private async Task OpenFormDialog(int? id = null)
+    {
+        LoaiCongFormModel model;
+        string title;
+
+        if (id.HasValue && id.Value != 0)
+        {
+            // Edit Mode: Lấy dữ liệu và ánh xạ sang FormModel
+            var data = await LoaiCongService.GetByIdAsync(id.Value);
+            if (data == null)
+            {
+                Snackbar.Add("Không tìm thấy bản ghi cần chỉnh sửa.", Severity.Error);
+                return;
+            }
+            model = new LoaiCongFormModel
+            {
+                Id = data!.Id,
+                Ten = data.Ten,
+                HeSoQuyDoiCong = data.HeSoQuyDoiCong,                
+                Description = data.Description,
+                IsActive = data.IsActive
+            };
+            title = $"Sửa Vị Trí: {data.Ten}";
+        }
+        else
+        {
+            // Create Mode
+            model = new LoaiCongFormModel() { Id = 0, IsActive = true };
+            title = "Thêm loại công Mới";
+        }
+        model.UserId = UserId ?? 0;
+        if (Guid.TryParse(Gid, out Guid gidValue)) model.SessionId = gidValue;
+        // Cấu hình DialogOptions
+        var options = new DialogOptions()
+        {
+            MaxWidth = MaxWidth.Small,
+            FullWidth = true,
+            BackdropClick = false, // Ngăn đóng khi click backdrop
+            CloseButton = true,
+
+        };
+
+     
+        // 1. Khởi tạo tham số truyền vào Child Component
+        var parameters = new DialogParameters<LoaiCongForm>
+        {
+            // 2. Truyền Model (DTO) vào Child Component
+            { nameof(LoaiCongForm.Model), model },
+            // 3. Xử lý Event Callback khi Child Component gọi OnSaveSuccess (Tải lại dữ liệu)
+            { nameof(LoaiCongForm.OnSaveSuccess), EventCallback.Factory.Create(this, OnSaveComplete) },
+            // 4. Xử lý Event Callback khi Child Component gọi OnCancel (Đóng Dialog)
+            { nameof(LoaiCongForm.OnCancel), EventCallback.Factory.Create(this, CloseDialog) },
+            { nameof(LoaiCongForm.UserId), UserId },
+            { nameof(LoaiCongForm.Gid), Gid },
+            { nameof(LoaiCongForm.UserName), UserName },
+        };
+        // ⭐️ LƯU THAM CHIẾU DIALOG
+        _dialogReference = DialogService.Show<LoaiCongForm>(title, parameters, options);
+
+    }
+
+    private async Task OnSaveComplete()
+    {
+        // Khi lưu thành công, DialogService tự động đóng (hoặc bạn có thể gọi CloseDialog() nếu muốn)
+        CloseDialog();
+        await LoadData(); // Tải lại dữ liệu bảng
+    }
+
+    public void CloseDialog()
+    {
+        if (_dialogReference != null)
+        {
+            _dialogReference.Close(DialogResult.Ok(true)); // Dùng DialogResult.Ok() cho tường minh
+            _dialogReference = null; // ⭐️ Giải phóng tham chiếu
+        }
+    }
+
+    private bool FilterFunc(LoaiCongViewModel element)
+    {
+        if (string.IsNullOrWhiteSpace(_searchString)) return true;
+        if (element.Ten.Contains(_searchString, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+    private async Task OpenDeleteDialog(int id, string tenCa)
+    {
+        var options = new DialogOptions() { CloseButton = true, MaxWidth = MaxWidth.ExtraSmall, BackdropClick = false };
+        var result = await DialogService.ShowMessageBox(
+            "Xác Nhận Xóa Mềm",
+            $"Bạn có chắc chắn muốn xóa mềm Cấu hình Ca **{tenCa}**?",
+            yesText: "Xóa Mềm", cancelText: "Hủy", options: options);
+
+        if (result == true)
+        {
+            try
+            {
+                await LoaiCongService.SoftDeleteAsync(id, UserId);
+                Snackbar.Add($"Đã xóa mềm Cấu hình Ca **{tenCa}** thành công!", Severity.Warning);
+                await LoadData();
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Lỗi xóa mềm dữ liệu: {ex.Message}", Severity.Error);
+            }
+        }
+    }
+
+
+}

@@ -1,0 +1,85 @@
+﻿@using SoGiaoCa.Application.DTOs
+@using SoGiaoCa.Application.DTOs.CongViecChuanHoa
+@using SoGiaoCa.Domain.Entities
+
+<MudDialog>
+    <DialogContent>
+        <MudTextField @bind-Value="Model.NoiDung" Label="Tên công việc chuẩn hóa" Required="true" Class="mb-3" />
+
+        <MudText Typo="Typo.subtitle1" Class="mt-3">Cấu hình Vị trí & Mặc định</MudText>
+        
+        <MudTable Items="Model.ChiTietViTri" Hover="true" Dense="true" Elevation="0" Outlined="true">
+            <HeaderContent>
+                <MudTh>Vị trí công tác</MudTh>
+                <MudTh Class="text-center">Giao Việc</MudTh>
+                <MudTh Class="text-center">Giao Ca</MudTh>
+                <MudTh>Thao tác</MudTh>
+            </HeaderContent>
+            <RowTemplate Context="item">
+                <MudTd>
+                    <MudSelect @bind-Value="item.ViTriCongTacId" Dense="true" Margin="Margin.Dense" Placeholder="Chọn vị trí">
+                        <MudSelectItem Value="@((int?)null)">-- Tất cả / Chung --</MudSelectItem>
+                        @foreach (var vt in ViTriList)
+                        {
+                            <MudSelectItem Value="@((int?)vt.Id)">@vt.TenViTri</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudTd>
+                <MudTd Class="text-center">
+                    @* <span class="mr-2 text-danger">[@item.IsMacDinhGiaoViec]</span> *@
+                    <MudCheckBox T="bool" @bind-Value="item.IsMacDinhGiaoViec" Dense="true" Color="Color.Primary" />
+                </MudTd>
+                <MudTd Class="text-center">
+                    @* <span class="mr-2 text-danger">[@item.IsMacDinhGiaoCa]</span> *@
+                    <MudCheckBox T="bool" @bind-Value="item.IsMacDinhGiaoCa" Dense="true" Color="Color.Secondary" />
+                </MudTd>
+                <MudTd>
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" OnClick="@(() => RemoveLine(item))" />
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+        
+        <MudButton StartIcon="@Icons.Material.Filled.Add" OnClick="AddLine" Variant="Variant.Text" Color="Color.Primary" Class="mt-2">
+            Thêm cấu hình vị trí
+        </MudButton>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Hủy</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit">Lưu</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; }
+
+    [Parameter] public CongViecChuanHoaFormModel Model { get; set; } = new();
+    [Parameter] public string? Gid { get; set; }
+    
+    // Dữ liệu Master Data được truyền vào từ Manager
+    [Parameter] public List<ViTriCongTac> ViTriList { get; set; } = new();
+    
+    // UserId được truyền vào từ Manager (để log hoặc kiểm quyền nếu cần)
+    [Parameter] public int? CurrentUserId { get; set; }
+
+    private void AddLine()
+    {
+        Model.ChiTietViTri.Add(new CongViecChuanHoaViTriConfigModel());
+    }
+
+    private void RemoveLine(CongViecChuanHoaViTriConfigModel item)
+    {
+        Model.ChiTietViTri.Remove(item);
+    }
+
+    private void Submit()
+    {
+        if (string.IsNullOrWhiteSpace(Model.NoiDung))
+        {
+             // Có thể thêm báo lỗi tại đây nếu cần
+             return;
+        }
+        MudDialog.Close(DialogResult.Ok(Model));
+    }
+    
+    private void Cancel() => MudDialog.Cancel();
+}

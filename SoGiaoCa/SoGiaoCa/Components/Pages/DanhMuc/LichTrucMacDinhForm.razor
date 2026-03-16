@@ -1,0 +1,212 @@
+﻿@using SoGiaoCa.Application.DTOs.LichTrucMacDinh
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using SoGiaoCa.Application.Interfaces.Repositories
+@inherits SoGiaoCa.Components.Pages.Base.SgcManagerBase
+@inject ILichTrucMacDinhService Service
+@inject IViTriCongTacRepository ViTriRepo
+@inject IKipTrucRepository KipRepo
+
+<MudDialog>
+    <TitleContent>
+        <div class="d-flex align-center pt-2">
+            <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Primary" Class="mr-2" />
+            <MudText Typo="Typo.h6">Thiết lập Lịch trực dải ngày</MudText>
+        </div>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" @bind-IsValid="@_formIsValid">
+            <MudTabs Elevation="0" Outlined="true" PanelClass="pa-3" Color="Color.Primary" Rounded="true">
+                @* TAB 1: THIẾT LẬP LỊCH *@
+                <MudTabPanel Text="Thiết lập mới">
+                    <MudGrid Spacing="1">
+                        <MudItem xs="6">
+                            <MudDatePicker Label="Từ ngày"
+                                           Date="Model.NgayApDung"
+                                           DateChanged="OnStartDateChanged"
+                                           Required="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        </MudItem>
+                        <MudItem xs="6">
+                            <MudDatePicker Label="Đến ngày" @bind-Date="Model.DenNgay"
+                                           Required="true" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudSelect T="int?" Label="Vị trí công tác"
+                                       Value="Model.ViTriCongTacId"
+                                       ValueChanged="v => OnFilterChanged(v, Model.KipTrucId)"
+                                       Required="true" Variant="Variant.Outlined" Margin="Margin.Dense">
+                                @foreach (var item in _viTris)
+                                {
+                                    <MudSelectItem Value="@((int?)item.Id)">@item.TenViTri</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12">
+                            <MudSelect T="int?" Label="Kíp trực"
+                                       Value="Model.KipTrucId"
+                                       ValueChanged="v => OnFilterChanged(Model.ViTriCongTacId, v)"
+                                       Required="true" Variant="Variant.Outlined" Margin="Margin.Dense">
+                                @foreach (var item in _kips)
+                                {
+                                    <MudSelectItem Value="@((int?)item.Id)">@item.TenKip</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+
+                        @* PHẦN XEM TRƯỚC (PREVIEW) *@
+                        @if (_previews.Any())
+                        {
+                            <MudItem xs="12" Class="mt-2">
+                                <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2">Bản nháp ca trực ngày @Model.NgayApDung?.ToString("dd/MM")</MudAlert>
+                                <div style="max-height: 200px; overflow-y: auto; background-color: var(--mud-palette-background-grey); border-radius: 8px;" class="pa-2">
+                                    @foreach (var item in _previews)
+                                    {
+                                        <div class="d-flex justify-space-between align-center mb-1 pa-2 mud-paper mud-elevation-1" style="border-radius: 4px;">
+                                            <MudText Typo="Typo.body2">@item.TenNhanSu</MudText>
+                                            <MudChip T="string" Size="Size.Small" Color="@(item.MaCaId > 0 ? Color.Success : Color.Default)" Variant="Variant.Filled">
+                                                @(item.MaCaId > 0 ? item.TenCa : "Nghỉ")
+                                            </MudChip>
+                                        </div>
+                                    }
+                                </div>
+                            </MudItem>
+                        }
+                    </MudGrid>
+                </MudTabPanel>
+
+                @* TAB 2: XEM LẠI LỊCH ĐÃ LƯU TRONG DB *@
+                <MudTabPanel Text="Lịch đã lưu" OnClick="LoadSavedData">
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        @if (_isSearching)
+                        {
+                            <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+                        }
+                        else if (!_savedItems.Any())
+                        {
+                            <MudText Align="Align.Center" Class="pa-4">Chưa có dữ liệu trong khoảng này</MudText>
+                        }
+                        else
+                        {
+                            <MudTable Items="_savedItems" Dense="true" Hover="true" Elevation="0" StickyHeader="true">
+                                <HeaderContent>
+                                    <MudTh>Ngày</MudTh>
+                                    <MudTh>Nhân sự</MudTh>
+                                    <MudTh>Ca</MudTh>
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <MudTd>@context.NgayApDungText</MudTd>
+                                    <MudTd>@context.TenNhanSu</MudTd>
+                                    <MudTd>
+                                        <MudText Color="@(context.MaCaId == 3 ? Color.Error : Color.Default)">@context.TenCa</MudText>
+                                    </MudTd>
+                                </RowTemplate>
+                            </MudTable>
+                        }
+                    </div>
+                </MudTabPanel>
+            </MudTabs>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <div class="d-flex pa-3 gap-2 w-100">
+            <MudButton OnClick="() => MudDialog.Cancel()" Variant="Variant.Outlined" Class="flex-grow-1">Hủy</MudButton>
+            <MudButton Color="Color.Primary" Variant="Variant.Filled"
+                       OnClick="Submit"
+                       Disabled="@(_isBusy || (Model.Id == 0 && !_previews.Any()))"
+                       Class="flex-grow-1">
+                @(_isBusy ? "Đang xử lý..." : "Thiết lập ngay")
+            </MudButton>
+        </div>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public LichTrucMacDinhFormModel Model { get; set; } = new();
+
+    // Nếu kế thừa SgcManagerBase, UserId và Gid thường đã có sẵn,
+    // nhưng nếu bạn truyền từ ngoài vào thì giữ nguyên.
+    [Parameter] public int UserId { get; set; }
+    [Parameter] public string? Gid { get; set; }
+
+    private MudForm _form = default!;
+    private bool _formIsValid, _isBusy, _isSearching;
+    private List<SoGiaoCa.Domain.Entities.ViTriCongTac> _viTris = new();
+    private List<SoGiaoCa.Domain.Entities.KipTruc> _kips = new();
+    private List<LichTrucMacDinhViewModel> _previews = new();
+    private List<LichTrucMacDinhViewModel> _savedItems = new();
+
+    protected override async Task LoadData()
+    {
+        _viTris = await ViTriRepo.GetAllActiveAsync();
+        _kips = await KipRepo.GetAllAsync();
+
+        if (Model.Id > 0 || (Model.ViTriCongTacId > 0 && Model.KipTrucId > 0))
+            await RefreshPreview();
+    }
+
+    private async Task OnStartDateChanged(DateTime? d)
+    {
+        Model.NgayApDung = d;
+        await RefreshPreview();
+    }
+
+    private async Task OnFilterChanged(int? vt, int? k)
+    {
+        Model.ViTriCongTacId = vt;
+        Model.KipTrucId = k;
+        Model.MaKipTruc = _kips.FirstOrDefault(x => x.Id == k)?.TenKip ?? "";
+        await RefreshPreview();
+    }
+
+    private async Task RefreshPreview()
+    {
+        if (Model.ViTriCongTacId > 0 && Model.KipTrucId > 0 && Model.NgayApDung.HasValue)
+            _previews = await Service.GetCalculatedPreviewAsync(Model.ViTriCongTacId.Value, Model.KipTrucId.Value, Model.NgayApDung.Value);
+    }
+
+    private async Task LoadSavedData()
+    {
+        if (Model.NgayApDung == null || Model.DenNgay == null) return;
+
+        _isSearching = true;
+        try
+        {
+            _savedItems = await Service.GetSavedLichByDateAsync(
+                Model.NgayApDung.Value,
+                Model.DenNgay.Value,
+                Model.ViTriCongTacId,
+                Model.KipTrucId);
+        }
+        finally { _isSearching = false; }
+    }
+
+    private async Task Submit()
+    {
+        await _form.Validate();
+        if (!_formIsValid) return;
+
+        if (Model.DenNgay < Model.NgayApDung)
+        {
+            Snackbar.Add("Ngày kết thúc không được nhỏ hơn ngày bắt đầu", Severity.Error);
+            return;
+        }
+
+        _isBusy = true;
+        try
+        {
+            // Gán dữ liệu Audit
+            Model.UserId = this.UserId;
+            if (Guid.TryParse(this.Gid, out Guid g)) Model.SessionId = g;
+
+            await Service.SaveAsync(Model);
+            Snackbar.Add("Thiết lập lịch trực thành công!", Severity.Success);
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally { _isBusy = false; }
+    }
+}

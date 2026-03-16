@@ -1,0 +1,131 @@
+﻿@using Microsoft.AspNetCore.Components.Authorization
+
+@if (IsDebug)
+{
+    <MudNavMenu>
+        @if (render)
+        {
+            @* <MudNavLink Href="https://devaccount.hoangthach.vn" Match="NavLinkMatch.All" IconColor="@Color.Dark" Icon="@Icons.Material.Filled.Home">Home</MudNavLink> *@
+
+            @* <MudNavLink Href="/nhiemvu" Match="NavLinkMatch.All" IconColor="@Color.Dark" Icon="@Icons.Material.Filled.FactCheck">Nhiệm vụ trong ca </MudNavLink> *@
+            @* <MudNavLink Href="/cham-cong-toan-xuong" Match="NavLinkMatch.All" IconColor="@Color.Dark" Icon="@Icons.Material.Filled.FactCheck">Chấm công toàn xưởng </MudNavLink> *@   
+            <MudNavLink Href="/" Match="NavLinkMatch.All" IconColor="@Color.Dark" Icon="@Icons.Material.Filled.SendAndArchive">Giao ca mới </MudNavLink>
+            <MudNavLink Href="/cham-cong-an-ca" Match="NavLinkMatch.All" IconColor="@Color.Dark" Icon="@Icons.Material.Filled.FactCheck">Chấm công ăn ca. </MudNavLink>
+            <MudNavLink Href="/dang-ky-doc-hai" Match="NavLinkMatch.All" IconColor="@Color.Dark" Icon="@Icons.Material.Filled.AppRegistration">Đăng ký độc hại. </MudNavLink>
+
+
+
+
+            @* ============================================= *@
+            @* THÊM MENU XỔ XUỐNG CHO CÀI ĐẶT/DANH MỤC (DEBUG) *@
+            @* ============================================= *@
+            <MudDivider Class="my-2" />
+            <MudNavGroup Title="Cấu Hình & Danh Mục" Icon="@Icons.Material.Filled.Settings" Expanded="false">
+                <MudNavLink Href="/danh-muc/quan-ly-loai-cong" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Category">Loại Công</MudNavLink>
+                <MudNavLink Href="/danh-muc/vi-tri-cong-tac" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.BusinessCenter">Vị trí Công tác</MudNavLink>
+                <MudNavLink Href="/danh-muc/cau-hinh-ca" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Schedule">Cấu hình Ca</MudNavLink>
+                <MudNavLink Href="/danh-muc/personvitricongtacvaitro" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Person">Gán người vào vị trí công tác </MudNavLink>
+                <MudNavLink Href="/danh-muc/quy-tac-xoay-ca" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Circle">Quản Lý Quy Tắc Xoay Ca </MudNavLink>
+                <MudNavLink Href="/danh-muc/kiptruc" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">Danh mục Kíp trực</MudNavLink>
+                <MudNavLink Href="/danh-muc/gan-kip-truc" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Construction">Gán người với Kíp trực</MudNavLink>
+                <MudNavLink Href="/danh-muc/lich-truc-mac-dinh" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.AcUnit">Tạo lịch trực mặc định</MudNavLink>
+                <MudNavLink Href="/danh-muc/nha-an-ca" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.AcUnit">Danh mục nhà ăn ca</MudNavLink>
+                <MudNavLink Href="/danh-muc/vi-tri-nha-an" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.DinnerDining">Vị trí công tác nhà ăn ca</MudNavLink>
+                <MudNavLink Href="/danh-muc/cong-viec-chuan-hoa" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Factory">Công việc chuẩn hóa</MudNavLink>
+                <MudNavLink Href="danh-muc/vai-tro" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Factory">Vai trò</MudNavLink>
+                <MudNavLink Href="/danh-muc/cap-quan-ly" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.PhonelinkSetup">Cấp quản lý</MudNavLink>
+                <MudNavLink Href="/danh-muc/danh-muc-vat-tu" " Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">Vật tư độc hại</MudNavLink>
+                <MudNavLink Href="/danh-muc/dinh-muc-doc-hai" " Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">Định mức độc hại theo người</MudNavLink>
+
+                <MudNavLink Href="/danh-muc/chung" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">Cài đặt Chung</MudNavLink>
+               
+
+            </MudNavGroup>
+            @* ============================================= *@
+
+        }
+    </MudNavMenu>
+}
+else
+{
+    <MudNavMenu>
+        @if (render)
+        {
+            <MudNavLink Href="https://account.hoangthach.vn" Match="NavLinkMatch.All" IconColor="@Color.Primary" Icon="@Icons.Material.Filled.Home">Home</MudNavLink>
+
+            <AuthorizeView Roles="ORG.Admin">
+                <Authorized>
+                    <MudNavLink Href="/" Match="NavLinkMatch.All" IconColor="@Color.Primary" Icon="@Icons.Material.Filled.Person">Cá nhân</MudNavLink>
+
+                    @* ============================================= *@
+                    @* THÊM MENU XỔ XUỐNG CHO CÀI ĐẶT/DANH MỤC (PRODUCTION) *@
+                    @* Bạn có thể điều chỉnh Roles cho mục này nếu cần *@
+                    @* ============================================= *@
+                    <MudDivider Class="my-2" />
+                    <MudNavGroup Title="Cấu Hình & Danh Mục" Icon="@Icons.Material.Filled.Settings" Expanded="false">
+                        <MudNavLink Href="/danh-muc/quan-ly-loai-cong" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Category">Loại Công</MudNavLink>
+                        <MudNavLink Href="/danh-muc/vi-tri-cong-tac" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.BusinessCenter">Vị trí Công tác</MudNavLink>
+                        <MudNavLink Href="/danh-muc/cau-hinh-ca" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Schedule">Cấu hình Ca</MudNavLink>
+                        <MudNavLink Href="/danh-muc/personvitricongtacvaitro" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Person">Gán người vào vị trí công tác </MudNavLink>
+                        <MudNavLink Href="/danh-muc/quy-tac-xoay-ca" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Circle">Quản Lý Quy Tắc Xoay Ca </MudNavLink>
+                        <MudNavLink Href="/danh-muc/kiptruc" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">Danh mục Kíp trực</MudNavLink>
+                        <MudNavLink Href="/danh-muc/gan-kip-truc" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Construction">Gán người với Kíp trực</MudNavLink>
+
+                        <MudNavLink Href="/danh-muc/lich-truc-mac-dinh" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.AcUnit">Tạo lịch trực mặc định</MudNavLink>
+                        <MudNavLink Href="/danh-muc/nha-an-ca" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.AcUnit">Danh mục nhà ăn ca</MudNavLink>
+                        <MudNavLink Href="/danh-muc/vi-tri-nha-an" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.DinnerDining">Vị trí công tác nhà ăn ca</MudNavLink>
+                        <MudNavLink Href="/danh-muc/cong-viec-chuan-hoa" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Factory">Công việc chuẩn hóa</MudNavLink>
+                        <MudNavLink Href="/danh-muc/vai-tro" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Factory">Vai trò</MudNavLink>
+                        <MudNavLink Href="/danh-muc/cap-quan-ly" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.PhonelinkSetup">Cấp quản lý</MudNavLink>
+                        <MudNavLink Href="/danh-muc/danh-muc-vat-tu" " Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">Vật tư độc hại</MudNavLink>
+                        <MudNavLink Href="/danh-muc/dinh-muc-doc-hai" " Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">Định mức độc hại theo người</MudNavLink>
+
+                        <MudNavLink Href="/danh-muc/chung" Match="NavLinkMatch.Prefix" Icon="@Icons.Material.Filled.Tune">Cài đặt Chung</MudNavLink>
+                    </MudNavGroup>
+                    @* ============================================= *@
+
+                </Authorized>
+            </AuthorizeView>
+        }
+    </MudNavMenu>
+}
+@code {
+    // ... (Giữ nguyên phần @code) ...
+    private bool IsDebug { get; set; }
+    bool render = false;
+    public string UserId = "";
+    [CascadingParameter]
+    private Task<AuthenticationState>? AuthenticationState { get; set; }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            render = true;
+
+
+            var authState = await AuthenticationState;
+            var user = authState.User;
+
+            if (user.Identity is not null && user.Identity.IsAuthenticated)
+            {
+
+                var claims = user.Claims;
+
+                UserId = user!.Claims.First().Value;
+            }
+            StateHasChanged();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+#if DEBUG
+    IsDebug = true;
+#else
+        IsDebug = false;
+#endif
+    }
+}

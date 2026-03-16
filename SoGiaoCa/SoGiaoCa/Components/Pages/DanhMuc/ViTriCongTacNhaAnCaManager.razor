@@ -1,0 +1,191 @@
+﻿@page "/danh-muc/vi-tri-nha-an"
+
+@using SoGiaoCa.Application.DTOs.ViTriCongTac_NhaAnCa
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+
+@using SoGiaoCa.Components.Pages.Base
+@inherits SgcManagerBase
+@inject IViTriCongTacNhaAnCaAppService AppService
+@inject IDialogService DialogService
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-8">
+
+    <MudText Typo="Typo.h4" GutterBottom="true">
+        <MudIcon Icon="@Icons.Material.Filled.Link" Class="mr-3" Color="Color.Primary" />
+        Cấu Hình Vị Trí - Nhà Ăn
+    </MudText>
+    <MudDivider Class="my-4" />
+
+    <MudCard Elevation="4">
+        <MudCardHeader>
+            <CardHeaderActions>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Add"
+                           OnClick="OnAddClicked">
+                    Thêm Cấu Hình
+                </MudButton>
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Default"
+                           StartIcon="@Icons.Material.Filled.Refresh"
+                           OnClick="LoadData"
+                           Class="ml-2">
+                    Tải lại
+                </MudButton>
+            </CardHeaderActions>
+        </MudCardHeader>
+
+        <MudCardContent>
+            <MudTable Items="@_viewData"
+                      Dense="true"
+                      Hover="true"
+                      Striped="true"
+                      Loading="@_isLoading"
+                      Breakpoint="Breakpoint.Sm"
+                      Filter="new Func<ViTriCongTacNhaAnCaViewModel, bool>(FilterFunc)">
+
+                <ToolBarContent>
+                    <MudTextField @bind-Value="_searchString"
+                                  Placeholder="Tìm kiếm vị trí hoặc nhà ăn..."
+                                  Adornment="Adornment.Start"
+                                  AdornmentIcon="@Icons.Material.Filled.Search"
+                                  IconSize="Size.Medium"
+                                  Class="mt-0 flex-grow-1"
+                                  Clearable="true"></MudTextField>
+                </ToolBarContent>
+
+                <HeaderContent>
+                    <MudTh><MudTableSortLabel SortBy="new Func<ViTriCongTacNhaAnCaViewModel, object>(x => x.TenViTri)">Vị Trí Công Tác</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortBy="new Func<ViTriCongTacNhaAnCaViewModel, object>(x => x.TenNhaAn)">Nhà Ăn Chỉ Định</MudTableSortLabel></MudTh>
+                    <MudTh Style="width:200px;"><MudTableSortLabel SortBy="new Func<ViTriCongTacNhaAnCaViewModel, object>(x => x.LoaiHinh)">Loại Hình Ăn</MudTableSortLabel></MudTh>
+                    <MudTh Style="width:100px;" Class="text-right">Hành Động</MudTh>
+                </HeaderContent>
+
+                <RowTemplate>
+                    <MudTd DataLabel="Vị Trí">
+                        <MudText Typo="Typo.body2" Class="fw-bold mud-primary-text">@context.TenViTri</MudText>
+                    </MudTd>
+                    <MudTd DataLabel="Nhà Ăn">@context.TenNhaAn</MudTd>
+                    <MudTd DataLabel="Loại Hình">
+                        @if (context.LoaiHinh == 3)
+                        {
+                            <MudChip T="string" Color="Color.Error" Size="Size.Small" Variant="Variant.Filled" Icon="@Icons.Material.Filled.AttachMoney">
+                                Nhận tiền (30K/công)
+                            </MudChip>
+                        }
+                        else if (context.LoaiHinh == 2)
+                        {
+                            <MudChip T="string" Color="Color.Warning" Size="Size.Small" Variant="Variant.Text" Icon="@Icons.Material.Filled.SupportAgent">
+                                Ăn tại chỗ
+                            </MudChip>
+                        }
+                        else
+                        {
+                            <MudChip T="string" Color="Color.Success" Size="Size.Small" Variant="Variant.Text" Icon="@Icons.Material.Filled.DirectionsWalk">
+                                Đến nhà ăn
+                            </MudChip>
+                        }
+                    </MudTd>
+                    <MudTd DataLabel="Hành Động" Class="text-right">
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                       Size="Size.Small"
+                                       OnClick="@(() => OpenFormDialog(context.Id))"
+                                       Color="Color.Info" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                       Size="Size.Small"
+                                       Color="Color.Error"
+                                       OnClick="@(() => OpenDeleteDialog(context.Id, context.TenViTri))" />
+                    </MudTd>
+                </RowTemplate>
+
+                <NoRecordsContent>
+                    <MudText Typo="Typo.body2" Class="pa-4 text-center">Chưa có cấu hình vị trí - nhà ăn nào.</MudText>
+                </NoRecordsContent>
+
+                <PagerContent>
+                    <MudTablePager InfoFormat="{first_item}-{last_item} của {all_items}" RowsPerPageString="Dòng:" />
+                </PagerContent>
+            </MudTable>
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+@code {
+    private List<ViTriCongTacNhaAnCaViewModel> _viewData = new();
+    private string _searchString = string.Empty;
+    private IDialogReference? _dialogReference;
+
+    protected override async Task LoadData()
+    {
+        _isLoading = true;
+        try
+        {
+            _viewData = await AppService.GetListAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi tải dữ liệu: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private bool FilterFunc(ViTriCongTacNhaAnCaViewModel element)
+    {
+        if (string.IsNullOrWhiteSpace(_searchString)) return true;
+        if (element.TenViTri.Contains(_searchString, StringComparison.OrdinalIgnoreCase)) return true;
+        if (element.TenNhaAn.Contains(_searchString, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    private void OnAddClicked() => _ = OpenFormDialog();
+
+    private async Task OpenFormDialog(int id = 0)
+    {
+        ViTriCongTacNhaAnCaFormModel model;
+        if (id != 0)
+        {
+            model = await AppService.GetForEditAsync(id);
+        }
+        else
+        {
+            model = new ViTriCongTacNhaAnCaFormModel();
+        }
+
+        // Gán thông tin từ Base
+        if (Guid.TryParse(Gid, out Guid gidValue)) model.SessionId = gidValue;
+        model.CreatedBy = UserId;
+
+        var parameters = new DialogParameters<ViTriCongTacNhaAnCaForm>
+        {
+            { nameof(ViTriCongTacNhaAnCaForm.Model), model },
+            { nameof(ViTriCongTacNhaAnCaForm.UserId), UserId },
+            { "OnSaveSuccess", EventCallback.Factory.Create(this, OnSaveComplete) }
+        };
+
+        var options = new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true };
+        _dialogReference = await DialogService.ShowAsync<ViTriCongTacNhaAnCaForm>(id == 0 ? "Thêm Cấu Hình" : "Sửa Cấu Hình", parameters, options);
+    }
+
+    private async Task OnSaveComplete()
+    {
+        if (_dialogReference != null) _dialogReference.Close();
+        await LoadData();
+    }
+
+    private async Task OpenDeleteDialog(int id, string tenViTri)
+    {
+        var result = await DialogService.ShowMessageBox("Xác Nhận", $"Xóa cấu hình nhà ăn cho vị trí: {tenViTri}?", "Xóa", "Hủy");
+        if (result == true)
+        {
+            if (await AppService.RemoveAsync(id))
+            {
+                Snackbar.Add("Đã xóa cấu hình thành công", Severity.Success);
+                await LoadData();
+            }
+        }
+    }
+}

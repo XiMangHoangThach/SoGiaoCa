@@ -1,0 +1,204 @@
+﻿@page "/danh-muc/lich-truc-mac-dinh"
+@using Microsoft.AspNetCore.Components.Authorization
+@using SoGiaoCa.Application.DTOs.LichTrucMacDinh
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using System.Security.Claims
+
+@inject ILichTrucMacDinhService Service
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="pa-2 pa-sm-4">
+    <MudText Typo="Typo.h5" Class="mb-3 d-flex align-center">
+        <MudIcon Icon="@Icons.Material.Filled.EventNote" Color="Color.Primary" Class="mr-2" />
+        Lịch Trực Mặc Định
+    </MudText>
+
+    <MudPaper Elevation="2" Class="pa-4 mb-4">
+        <MudGrid Spacing="2" Justify="Justify.FlexStart" Class="align-center">
+            @* Bộ lọc ngày: Điểm mấu chốt để xem lại lịch theo ngày *@
+            <MudItem xs="12" sm="5" md="4">
+                <MudDateRangePicker Label="Xem lịch theo khoảng ngày"
+                                    @bind-DateRange="_dateRange"
+                                    PlaceholderStart="Từ ngày"
+                                    PlaceholderEnd="Đến ngày"
+                                    DateFormat="dd/MM/yyyy"
+                                    Clearable="true"
+                                    Margin="Margin.Dense"
+                                    Variant="Variant.Outlined" />
+            </MudItem>
+
+            <MudItem xs="6" sm="3" md="2">
+                <MudButton Variant="Variant.Filled"
+                           StartIcon="@Icons.Material.Filled.FilterList"
+                           Color="Color.Info"
+                           FullWidth="true"
+                           OnClick="LoadData">Lọc dữ liệu</MudButton>
+            </MudItem>
+
+            <MudItem xs="6" sm="4" md="2">
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.LibraryAdd"
+                           OnClick="@(() => OpenCreateForm())"
+                           FullWidth="true">Thiết lập mới</MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    <MudPaper Elevation="2">
+        <MudTable Items="@_items"
+                  Loading="@_loading"
+                  Dense="true"
+                  Hover="true"
+                  Bordered="true"
+                  Striped="true"
+                  Filter="new Func<LichTrucMacDinhViewModel, bool>(FilterFunc)"
+                  FixedHeader="true"
+                  Height="calc(100vh - 350px)">
+            <ToolBarContent>
+                <MudText Typo="Typo.h6">Danh sách lịch trực</MudText>
+                <MudSpacer />
+                <MudTextField @bind-Value="_searchString"
+                              Placeholder="Tìm tên nhân viên, vị trí..."
+                              Adornment="Adornment.Start"
+                              AdornmentIcon="@Icons.Material.Filled.Search"
+                              IconSize="Size.Medium"
+                              Class="mt-0"
+                              Clearable="true"
+                              Immediate="true"
+                              Variant="Variant.Outlined"
+                              Margin="Margin.Dense" />
+            </ToolBarContent>
+
+            <HeaderContent>
+                <MudTh><MudTableSortLabel SortBy="new Func<LichTrucMacDinhViewModel, object>(x => x.NgayApDung)">Ngày trực</MudTableSortLabel></MudTh>
+                <MudTh>Nhân viên</MudTh>
+                <MudTh>Vị trí & Kíp</MudTh>
+                <MudTh>Ca trực</MudTh>
+                <MudTh Style="text-align:right">Thao tác</MudTh>
+            </HeaderContent>
+
+            <RowTemplate>
+                <MudTd DataLabel="Ngày">
+                    <div class="d-flex flex-column">
+                        <MudText Typo="Typo.body2">@context.NgayApDungText</MudText>
+                        <MudText Typo="Typo.caption" Color="Color.Secondary">@context.ThuTrongTuan</MudText>
+                    </div>
+                </MudTd>
+                <MudTd DataLabel="Nhân viên">
+                    <MudText Typo="Typo.body2"><b>@context.TenNhanSu</b></MudText>
+                    <MudText Typo="Typo.caption">@context.TenDonVi</MudText>
+                </MudTd>
+                <MudTd DataLabel="Vị trí & Kíp">
+                    <MudText Typo="Typo.body2">@context.TenViTri</MudText>
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text">Kíp: @context.MaKipTruc</MudChip>
+                </MudTd>
+                <MudTd DataLabel="Ca trực">
+                    <MudChip T="string" Size="Size.Small"
+                             Color="@(context.MaCaId == 1 ? Color.Info : context.MaCaId == 2 ? Color.Warning : Color.Error)"
+                             Variant="Variant.Filled">
+                        @context.TenCa
+                    </MudChip>
+                </MudTd>
+                <MudTd Style="text-align:right">
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit" Color="Color.Info" Size="Size.Small" OnClick="@(() => OpenEditForm(context))" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" OnClick="@(() => OnDelete(context.Id, context.TenNhanSu))" />
+                </MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager InfoFormat="{first_item}-{last_item} / {all_items}" />
+            </PagerContent>
+        </MudTable>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+
+    private IEnumerable<LichTrucMacDinhViewModel> _items = new List<LichTrucMacDinhViewModel>();
+    private bool _loading = false;
+    private string _searchString = "";
+    private int _userId;
+    private string _gid = "";
+
+    // Mặc định xem lịch trong 1 tháng
+    private DateRange _dateRange = new DateRange(DateTime.Now.Date, DateTime.Now.Date.AddDays(30));
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var auth = await AuthState;
+            _userId = int.Parse(auth.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
+            _gid = auth.User.FindFirst("Gid")?.Value ?? Guid.NewGuid().ToString();
+
+            await LoadData();
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadData()
+    {
+        _loading = true;
+        try
+        {
+            if (_dateRange.Start.HasValue && _dateRange.End.HasValue)
+            {
+                // Sử dụng hàm Service mới đã sửa ở bước trước để lấy dữ liệu theo ngày
+                _items = await Service.GetSavedLichByDateAsync(_dateRange.Start.Value, _dateRange.End.Value);
+            }
+            else
+            {
+                _items = await Service.GetListAsync();
+            }
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private bool FilterFunc(LichTrucMacDinhViewModel element)
+    {
+        if (string.IsNullOrWhiteSpace(_searchString)) return true;
+        return element.TenNhanSu.Contains(_searchString, StringComparison.OrdinalIgnoreCase) ||
+               element.TenViTri.Contains(_searchString, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task OpenCreateForm()
+    {
+        var parameters = new DialogParameters { ["UserId"] = _userId, ["Gid"] = _gid };
+        var options = new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true };
+        var dialog = await DialogService.ShowAsync<LichTrucMacDinhForm>("Thiết lập hàng loạt", parameters, options);
+        if (!(await dialog.Result).Canceled) await LoadData();
+    }
+
+    private async Task OpenEditForm(LichTrucMacDinhViewModel item)
+    {
+        // Chuyển ViewModel sang FormModel để sửa đơn lẻ
+        var model = new LichTrucMacDinhFormModel
+        {
+            Id = item.Id,
+            NgayApDung = item.NgayApDung,
+            MaCaId = item.MaCaId,
+            TenNhanSu = item.TenNhanSu,
+            NhanSuId = item.NhanSuId
+        };
+        var parameters = new DialogParameters { ["Model"] = model, ["UserId"] = _userId };
+        var options = new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true };
+        var dialog = await DialogService.ShowAsync<LichTrucMacDinhForm>("Điều chỉnh ca trực", parameters, options);
+        if (!(await dialog.Result).Canceled) await LoadData();
+    }
+
+    private async Task OnDelete(int id, string name)
+    {
+        if ((await DialogService.ShowMessageBox("Xác nhận", $"Xóa lịch trực ngày của {name}?", "Xóa", "Hủy")) == true)
+        {
+            await Service.SoftDeleteAsync(id, _userId);
+            Snackbar.Add("Đã xóa thành công", Severity.Success);
+            await LoadData();
+        }
+    }
+}

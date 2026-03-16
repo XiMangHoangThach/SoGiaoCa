@@ -1,0 +1,207 @@
+﻿@page "/danh-muc/nha-an-ca"
+@using SoGiaoCa.Application.DTOs.NhaAnCa
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Components.Pages.Base
+
+@inherits SgcManagerBase
+@inject INhaAnCaService AppService
+@inject IDialogService DialogService
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-8">
+
+    <MudText Typo="Typo.h4" GutterBottom="true">
+        <MudIcon Icon="@Icons.Material.Filled.Restaurant" Class="mr-3" Color="Color.Primary" />
+        Quản Lý Hệ Thống Nhà Ăn
+    </MudText>
+    <MudDivider Class="my-4" />
+
+    <MudCard Elevation="4">
+        <MudCardHeader>
+            <CardHeaderActions>
+                <MudButton Variant="Variant.Filled"
+                           Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Add"
+                           OnClick="OnAddClicked">
+                    Thêm Nhà Ăn
+                </MudButton>
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Default"
+                           StartIcon="@Icons.Material.Filled.Refresh"
+                           OnClick="LoadData"
+                           Class="ml-2">
+                    Tải lại
+                </MudButton>
+            </CardHeaderActions>
+        </MudCardHeader>
+
+        <MudCardContent>
+            <MudTable Items="@_viewData"
+                      Dense="true"
+                      Hover="true"
+                      Striped="true"
+                      Loading="@_isLoading"
+                      Breakpoint="Breakpoint.Sm"
+                      Filter="new Func<NhaAnCaViewModel, bool>(FilterFunc)">
+
+                <ToolBarContent>
+                    <MudTextField @bind-Value="_searchString"
+                                  Placeholder="Tìm kiếm tên nhà ăn, địa điểm..."
+                                  Adornment="Adornment.Start"
+                                  AdornmentIcon="@Icons.Material.Filled.Search"
+                                  IconSize="Size.Medium"
+                                  Class="mt-0 flex-grow-1"
+                                  Clearable="true"></MudTextField>
+                </ToolBarContent>
+
+                <HeaderContent>
+                    <MudTh><MudTableSortLabel SortBy="new Func<NhaAnCaViewModel, object>(x => x.Ten)">Tên Nhà Ăn</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortBy="new Func<NhaAnCaViewModel, object>(x => x.DiaDiem)">Địa Điểm</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortBy="new Func<NhaAnCaViewModel, object>(x => x.SoLuongSuatAnToiDa)">Suất Tối Đa</MudTableSortLabel></MudTh>
+                    <MudTh Style="width:120px;"><MudTableSortLabel SortBy="new Func<NhaAnCaViewModel, object>(x => x.IsActive)">Trạng Thái</MudTableSortLabel></MudTh>
+                    <MudTh Style="width:100px;" Class="text-right">Hành Động</MudTh>
+                </HeaderContent>
+
+                <RowTemplate>
+                    <MudTd DataLabel="Tên Nhà Ăn">
+                        <MudText Typo="Typo.body2" Class="fw-bold mud-primary-text">@context.Ten</MudText>
+                    </MudTd>
+                    <MudTd DataLabel="Địa Điểm">@context.DiaDiem</MudTd>
+                    <MudTd DataLabel="Suất Tối Đa">@context.SoLuongSuatAnToiDa</MudTd>
+                    <MudTd DataLabel="Trạng Thái">
+                        <MudChip T="string"
+                                 Color="@(context.IsActive ? Color.Success : Color.Error)"
+                                 Size="Size.Small"
+                                 Variant="Variant.Text">
+                            @(context.IsActive ? "Hoạt động" : "Tạm dừng")
+                        </MudChip>
+                    </MudTd>
+                    <MudTd Style="width:100px;" DataLabel="Hành Động" Class="text-right">
+                        <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                       Size="Size.Small"
+                                       OnClick="@(() => OpenFormDialog(context.Id))"
+                                       Color="Color.Info" />
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                       Size="Size.Small"
+                                       Color="Color.Error"
+                                       OnClick="@(() => OpenDeleteDialog(context.Id, context.Ten))" />
+                    </MudTd>
+                </RowTemplate>
+
+                <NoRecordsContent>
+                    <MudText Typo="Typo.body2" Class="pa-4 text-center">Không tìm thấy dữ liệu nhà ăn.</MudText>
+                </NoRecordsContent>
+
+                <LoadingContent>
+                    <MudText Typo="Typo.body2" Class="pa-4 text-center">Đang tải dữ liệu...</MudText>
+                </LoadingContent>
+
+                <PagerContent>
+                    <MudTablePager InfoFormat="{first_item}-{last_item} của {all_items}" RowsPerPageString="Dòng:" />
+                </PagerContent>
+            </MudTable>
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+<style>
+    .fw-bold {
+        font-weight: 600;
+    }
+</style>
+
+@code {
+    private List<NhaAnCaViewModel> _viewData = new();
+    private string _searchString = string.Empty;
+    private IDialogReference? _dialogReference;
+
+    // Ghi đè hàm LoadData từ SgcManagerBase
+    protected override async Task LoadData()
+    {
+        _isLoading = true;
+        try
+        {
+            _viewData = await AppService.GetListAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi tải dữ liệu: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private bool FilterFunc(NhaAnCaViewModel element)
+    {
+        if (string.IsNullOrWhiteSpace(_searchString)) return true;
+        if (element.Ten.Contains(_searchString, StringComparison.OrdinalIgnoreCase)) return true;
+        if (element.DiaDiem != null && element.DiaDiem.Contains(_searchString, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    private void OnAddClicked() => _ = OpenFormDialog();
+
+    private async Task OpenFormDialog(int id = 0)
+    {
+        NhaAnCaFormModel model;
+        string title;
+
+        if (id != 0)
+        {
+            model = await AppService.GetForEditAsync(id);
+            if (model == null)
+            {
+                Snackbar.Add("Không tìm thấy dữ liệu cần chỉnh sửa.", Severity.Error);
+                return;
+            }
+            title = $"Sửa Nhà Ăn: {model.Ten}";
+        }
+        else
+        {
+            model = new NhaAnCaFormModel();
+            title = "Thêm Nhà Ăn Mới";
+        }
+
+        // Gán thông tin Auth từ Base
+        model.CreatedBy = UserId;
+        if (Guid.TryParse(Gid, out Guid gidValue)) model.SessionId = gidValue;
+
+        var options = new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, BackdropClick = false, CloseButton = true };
+        var parameters = new DialogParameters<NhaAnCaForm>
+        {
+            { nameof(NhaAnCaForm.Model), model },
+            // Truyền UserId và Gid trực tiếp cho Form nếu cần
+            { "UserId", UserId },
+            { "Gid", Gid },
+            { "OnSaveSuccess", EventCallback.Factory.Create(this, OnSaveComplete) }
+        };
+
+        _dialogReference = await DialogService.ShowAsync<NhaAnCaForm>(title, parameters, options);
+    }
+
+    private async Task OnSaveComplete()
+    {
+        if (_dialogReference != null) _dialogReference.Close();
+        await LoadData();
+    }
+
+    private async Task OpenDeleteDialog(int id, string ten)
+    {
+        var result = await DialogService.ShowMessageBox(
+            "Xác Nhận Xóa",
+            $"Bạn có chắc chắn muốn xóa nhà ăn **{ten}**?",
+            yesText: "Xóa", cancelText: "Hủy");
+
+        if (result == true)
+        {
+            if (await AppService.RemoveAsync(id))
+            {
+                Snackbar.Add($"Đã xóa nhà ăn **{ten}** thành công!", Severity.Success);
+                await LoadData();
+            }
+            else Snackbar.Add("Lỗi khi xóa dữ liệu", Severity.Error);
+        }
+    }
+}

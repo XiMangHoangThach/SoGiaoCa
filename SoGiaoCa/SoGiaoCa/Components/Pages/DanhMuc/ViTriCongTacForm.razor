@@ -1,0 +1,153 @@
+﻿@* File: Shared/Forms/ViTriCongTacForm.razor *@
+@using SoGiaoCa.Application.DTOs.ChucDanhToChucCaNhanCache
+@using SoGiaoCa.Application.DTOs.Organization
+@using SoGiaoCa.Application.DTOs.ViTriCongTac
+@using MudBlazor
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using SoGiaoCa.Application.DTOs.Common
+
+@inject IViTriCongTacService ViTriCongTacService
+@inject IMasterDataCache MasterCache
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.EditLocation" Class="mr-3" />
+            @(Model.Id == 0 ? "Thêm Vị Trí Công Tác Mới" : $"Sửa Vị Trí: {Model.TenViTri}")
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" @bind-IsValid="@_formIsValid">
+            <MudGrid>
+                <MudItem xs="12">
+                    <MudTextField T="string" Label="Tên Vị Trí"
+                                  @bind-Value="Model.TenViTri"
+                                  For="@(() => Model.TenViTri)"
+                                  Variant="Variant.Outlined"
+                                  Required="true"
+                                  RequiredError="Tên vị trí không được để trống"
+                                  Class="mt-3" />
+                </MudItem>
+
+                @* Sửa lại Autocomplete để dùng OrganizationDto *@
+                <MudItem xs="12">
+                    <MudAutocomplete T="OrganizationDto"
+                                     Label="Chọn tổ chức quản lý"
+                                     Value="_selectedOrg"
+                                     ValueChanged="OnOrganizationChanged"
+                                     SearchFunc="@SearchToChuc"
+                                     ToStringFunc="@(x => x?.Name)"
+                                     Variant="Variant.Outlined"
+                                     Required="true"
+                                     RequiredError="Vui lòng chọn tổ chức"
+                                     Clearable="true"
+                                     Placeholder="Gõ tên tổ chức để tìm kiếm..."
+                                     Class="mt-3" />
+                </MudItem>
+
+                <MudItem xs="12">
+                    <MudTextField T="string" Label="Mô Tả Chi Tiết"
+                                  @bind-Value="Model.Description"
+                                  For="@(() => Model.Description)"
+                                  Variant="Variant.Outlined"
+                                  Lines="3"
+                                  Class="mt-3" />
+                </MudItem>
+
+                <MudItem xs="12">
+                    <MudCheckBox T="bool" @bind-Checked="Model.IsActive"
+                                 Label="Đang hoạt động"
+                                 Color="Color.Primary" />
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Hủy bỏ</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled"
+                   OnClick="Submit" Disabled="@(!_formIsValid || _isProcessing)">
+            @(_isProcessing ? "Đang xử lý..." : (Model.Id == 0 ? "Thêm mới" : "Cập nhật"))
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public ViTriCongTacFormModel Model { get; set; } = new();
+    [Parameter] public EventCallback OnSaveSuccess { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+    [Parameter] public int? UserId { get; set; }
+    [Parameter] public string? Gid { get; set; }
+
+    private MudForm _form = default!;
+    private bool _formIsValid = false;
+    private bool _isProcessing = false;
+
+    private OrganizationDto? _selectedOrg;
+    private List<OrganizationDto> _organizations = new();
+
+    protected override void OnInitialized()
+    {
+        // 1. Lấy trực tiếp danh sách tổ chức từ API chuyên biệt đã Cache
+        _organizations = MasterCache.GetOrganizations();
+
+        // 2. Nếu là chế độ sửa, map object theo ToChucId
+        if (Model.ToChucId != 0)
+        {
+            _selectedOrg = _organizations.FirstOrDefault(x => x.Id == Model.ToChucId);
+        }
+    }
+
+    private void OnOrganizationChanged(OrganizationDto org)
+    {
+        _selectedOrg = org;
+        Model.ToChucId = org?.Id ?? 0;
+    }
+
+    private Task<IEnumerable<OrganizationDto>> SearchToChuc(string value, CancellationToken token)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            return Task.FromResult<IEnumerable<OrganizationDto>>(_organizations.Take(10));
+
+        var result = _organizations
+            .Where(x => x.Name.Contains(value, StringComparison.OrdinalIgnoreCase))
+            .Take(20);
+
+        return Task.FromResult(result);
+    }
+
+    private async Task Submit()
+    {
+        await _form.Validate();
+        if (!_formIsValid) return;
+
+        _isProcessing = true;
+        try
+        {
+            Model.UserId = UserId ?? 0;
+            if (Guid.TryParse(Gid, out Guid gidValue)) Model.SessionId = gidValue;
+
+            await ViTriCongTacService.SaveAsync(Model);
+
+            Snackbar.Add("Lưu thành công", Severity.Success);
+            await OnSaveSuccess.InvokeAsync();
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isProcessing = false;
+        }
+    }
+
+    private void Cancel()
+    {
+        MudDialog.Cancel();
+        OnCancel.InvokeAsync();
+    }
+}

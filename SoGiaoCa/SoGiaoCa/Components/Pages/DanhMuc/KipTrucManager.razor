@@ -1,0 +1,149 @@
+﻿@page "/danh-muc/kiptruc"
+@using MudBlazor
+@using SoGiaoCa.Application.DTOs.KipTruc
+@using SoGiaoCa.Application.Interfaces
+@using SoGiaoCa.Application.DTOs
+@using Microsoft.AspNetCore.Components
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@inherits SoGiaoCa.Components.Pages.Base.SgcManagerBase
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+    <MudTable Items="@_items"
+              Loading="@_isLoading"
+              Dense="true"
+              Hover="true"
+              Bordered="true"
+              Striped="true"
+              Filter="new Func<KipTrucViewModel, bool>(FilterFunc1)"
+              Elevation="4">
+        <ToolBarContent>
+            <MudText Typo="Typo.h6" Color="Color.Primary">DANH MỤC KÍP TRỰC</MudText>
+            <MudSpacer />
+            <MudTextField @bind-Value="_searchString"
+                          Placeholder="Tìm kiếm mã kíp, tên kíp..."
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          IconSize="Size.Medium"
+                          Class="mt-0"
+                          Clearable="true" />
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       OnClick="@((e) => OnEdit(0))"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       Class="ml-4">Thêm mới</MudButton>
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<KipTrucViewModel, object>(x => x.MaKip ?? string.Empty)">Mã Kíp</MudTableSortLabel>
+            </MudTh>
+            <MudTh>
+                <MudTableSortLabel SortBy="new Func<KipTrucViewModel, object>(x => x.TenKip ?? string.Empty)">Tên Kíp</MudTableSortLabel>
+            </MudTh>
+            <MudTh>Quy tắc xoay ca</MudTh>
+            <MudTh>Ngày bắt đầu</MudTh>
+            <MudTh>Mô tả</MudTh>
+            <MudTh Style="text-align:right">Thao tác</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Mã Kíp">@context.MaKip</MudTd>
+            <MudTd DataLabel="Tên Kíp">@context.TenKip</MudTd>
+            <MudTd DataLabel="Quy tắc">@context.TenQuyTac</MudTd>
+            <MudTd DataLabel="Ngày bắt đầu">@context.NgayBatDauChuKy.ToString("dd/MM/yyyy")</MudTd>
+            <MudTd DataLabel="Mô tả">@context.Description</MudTd>
+            <MudTd DataLabel="Thao tác" Style="text-align:right">
+                <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                               Color="Color.Info"
+                               OnClick="@((e) => OnEdit(context.Id))"
+                               Size="Size.Small" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                               Color="Color.Error"
+                               OnClick="@((e) => OnDelete(context.Id))"
+                               Size="Size.Small" />
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager InfoFormat="{first_item}-{last_item} của {all_items}" />
+        </PagerContent>
+    </MudTable>
+</MudContainer>
+
+@code {
+    [Inject] private IKipTrucService KipTrucService { get; set; } = default!;
+    [Inject] private IDialogService DialogService { get; set; } = default!;
+
+    private List<KipTrucViewModel> _items = new();
+    private string _searchString = "";
+
+    // Thực thi LoadData từ SgcManagerBase
+    protected override async Task LoadData()
+    {
+        try
+        {
+            _items = await KipTrucService.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi khi tải dữ liệu: {ex.Message}", Severity.Error);
+        }
+    }
+
+    // Logic Thêm/Sửa
+    private async Task OnEdit(int id)
+    {
+        var parameters = new DialogParameters { ["Id"] = id };
+
+        // Sửa lỗi: Sử dụng BackdropClick thay cho DisableBackdropClick
+        var options = new DialogOptions
+        {
+            CloseButton = true,
+            MaxWidth = MaxWidth.Small,
+            FullWidth = true,
+            BackdropClick = false
+        };
+
+        var dialog = await DialogService.ShowAsync<KipTrucForm>(
+            id == 0 ? "Thêm mới kíp trực" : "Cập nhật kíp trực",
+            parameters,
+            options);
+
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            await LoadData();
+        }
+    }
+
+    // Logic Xóa
+    private async Task OnDelete(int id)
+    {
+        var result = await DialogService.ShowMessageBox(
+            "Xác nhận xóa",
+            "Dữ liệu kíp trực sẽ bị xóa vĩnh viễn. Bạn có chắc chắn không?",
+            yesText: "Xóa ngay",
+            cancelText: "Hủy bỏ");
+
+        if (result == true)
+        {
+            // UserId được kế thừa từ SgcManagerBase
+            var success = await KipTrucService.DeleteAsync(id, UserId);
+            if (success)
+            {
+                Snackbar.Add("Đã xóa kíp trực thành công", Severity.Success);
+                await LoadData();
+            }
+            else
+            {
+                Snackbar.Add("Không thể xóa bản ghi này", Severity.Error);
+            }
+        }
+    }
+
+    // Logic tìm kiếm
+    private bool FilterFunc1(KipTrucViewModel element)
+    {
+        if (string.IsNullOrWhiteSpace(_searchString)) return true;
+        return $"{element.MaKip} {element.TenKip} {element.Description}"
+            .Contains(_searchString, StringComparison.OrdinalIgnoreCase);
+    }
+}

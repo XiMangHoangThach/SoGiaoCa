@@ -1,0 +1,141 @@
+﻿@* File: Shared/Forms/CauHinhCaForm.razor - Đã sửa lỗi thiếu khởi tạo tham số *@
+@using MudBlazor
+@using SoGiaoCa.Application.DTOs.CauHinhCa
+@using SoGiaoCa.Application.Interfaces.Services
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+@inject ICauHinhCaService CauHinhCaService
+
+<MudForm Model="@Model" @ref="_form" ValidationSuccess="Submit" ValidationFailed="OnValidationFailed">
+
+    <MudTextField T="string" Label="Mã Ca" @bind-Value="Model.MaCa" For="@(() => Model.MaCa)"
+                  Variant="Variant.Outlined" Required="true"
+                  HelperText="Mã ca phải là duy nhất" Class="mt-3" />
+
+    <MudTextField T="string" Label="Tên Ca" @bind-Value="Model.TenCa" For="@(() => Model.TenCa)"
+                  Variant="Variant.Outlined" Required="true" Class="mt-3" />
+
+    <div class="d-flex flex-row mt-3">
+        @* Giờ Bắt Đầu *@
+        <MudTimePicker Label="Giờ Bắt Đầu" @bind-Time="Model.GioBatDau"
+                       Required="true" RequiredError="Giờ bắt đầu là bắt buộc"
+                       TimeFormat="HH:mm" Variant="Variant.Outlined" Class="flex-grow-1 mr-2" />
+
+        @* Giờ Kết Thúc - Thêm Custom Validation *@
+        <MudTimePicker Label="Giờ Kết Thúc" @bind-Time="Model.GioKetThuc"
+                       Required="true" RequiredError="Giờ kết thúc là bắt buộc"
+                       TimeFormat="HH:mm" Variant="Variant.Outlined" Class="flex-grow-1 ml-2" /> @* ⭐️ THÊM VALIDATOR  Validation="@(new Func<TimeSpan?, string>(ValidateEndTime))" *@
+    </div>
+
+    <MudNumericField T="int" Label="Thứ Tự Sắp Xếp" @bind-Value="Model.ThuTu" For="@(() => Model.ThuTu)"
+                     Variant="Variant.Outlined" Class="mt-3" Min="1" />
+
+    <MudCheckBox T="bool?" @bind-Checked="Model.IsActive" Label="Đang Hoạt động" Color="Color.Primary" Class="mt-3" />
+
+</MudForm>
+
+<MudDialogActions Class="mt-4">
+    <MudButton OnClick="Cancel">Hủy</MudButton>
+    <MudButton Color="Color.Primary" Variant="Variant.Filled"
+               OnClick="@(ValidateAndSubmit)"
+               Disabled="@(_isSaving)">
+        @(_isSaving ? "Đang xử lý..." : (Model.Id == 0 ? "Thêm Mới" : "Lưu Thay Đổi"))
+    </MudButton>
+</MudDialogActions>
+
+@code {
+    // ⭐️ PARAMETERS
+    [Parameter] public CauHinhCaFormModel Model { get; set; } = new();
+    [Parameter] public EventCallback OnSaveSuccess { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    // Thông tin người dùng (được truyền từ Form Cha)
+    [Parameter] public string UserId { get; set; } = string.Empty;
+    [Parameter] public string Gid { get; set; } = string.Empty; 
+    [Parameter] public string UserName { get; set; } = string.Empty; // ⭐️ ĐÃ SỬA: Gán giá trị mặc định
+
+
+    [CascadingParameter] MudBlazor.DialogReference DialogReference { get; set; } = default!;
+    private MudForm? _form;
+    private bool _isSaving = false;
+
+    // ⭐️ HÀM VALIDATE MỚI: Kiểm tra thời gian kết thúc > thời gian bắt đầu
+    // private string ValidateEndTime(TimeSpan? endTime)
+    // {
+    //     if (Model.GioBatDau == null || endTime == null)
+    //         return string.Empty; // Để RequiredError xử lý lỗi trống
+
+    //     if (endTime.Value <= Model.GioBatDau.Value)
+    //     {
+    //         return "Giờ kết thúc phải lớn hơn giờ bắt đầu.";
+    //     }
+    //     return string.Empty;
+    // }
+    private async Task ValidateAndSubmit()
+    {
+        // ⭐️ Đảm bảo _form không null trước khi gọi Validate
+        if (_form != null)
+        {
+            await _form.Validate();
+            await Submit();
+        }
+    }
+
+    private async Task Submit()
+    {
+        // ❌ BỎ KIỂM TRA LOGIC THỜI GIAN Ở ĐÂY
+        // (Vì đã thêm ValidateEndTime vào MudTimePicker)
+
+        _isSaving = true;
+        try
+        {
+            // 1. Ánh xạ UserId, SessionId (dùng Guid cho SessionId)
+            if (int.TryParse(UserId, out int parsedId)) Model.UserId = parsedId;
+            if (Guid.TryParse(Gid, out Guid gidValue)) Model.SessionId = gidValue;
+            Model.Status = 1;
+
+            // 2. Gọi Service để lưu
+            await CauHinhCaService.SaveAsync(Model);
+
+            // 3. Đóng Dialog thành công
+            if (DialogReference != null) // ⭐️ KIỂM TRA NULL AN TOÀN
+            {
+                DialogReference.Close(DialogResult.Ok(true));
+            }
+
+            // 4. Kích hoạt Event Callback để Form Cha tải lại dữ liệu
+            await OnSaveSuccess.InvokeAsync();
+
+            Snackbar.Add(Model.Id == 0
+                ? $"Thêm mới Ca **{Model.TenCa}** thành công!"
+                : $"Cập nhật Ca **{Model.TenCa}** thành công!",
+                Severity.Success);
+        }
+        catch (InvalidOperationException ioex)
+        {
+            // Bắt lỗi trùng mã ca từ Service
+            Snackbar.Add(ioex.Message, Severity.Warning);
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi lưu dữ liệu: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private void OnValidationFailed() => Snackbar.Add("Vui lòng sửa các lỗi hợp lệ trong form.", Severity.Warning);
+
+    private void Cancel()
+    {
+        // Đã sửa lỗi: Sử dụng DialogResult.Cancel() thay vì Cancel()
+        if (DialogReference != null)
+        {
+            // Đồng thời sửa lỗi logic đã đề cập trước đó: dùng DialogResult.Cancel()
+            DialogReference.Close(DialogResult.Cancel());
+        }
+        OnCancel.InvokeAsync();
+    }
+}

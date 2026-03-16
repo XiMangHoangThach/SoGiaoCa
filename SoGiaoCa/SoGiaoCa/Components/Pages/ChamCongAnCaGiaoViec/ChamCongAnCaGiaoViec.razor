@@ -1,0 +1,489 @@
+﻿@page "/cham-cong-an-ca1"
+@using Microsoft.EntityFrameworkCore
+@using SoGiaoCa.Application.DTOs.CauHinhCa
+@using SoGiaoCa.Application.DTOs.LichTrucMacDinh
+@using SoGiaoCa.Application.DTOs.ChucDanhToChucCaNhanCache
+@using SoGiaoCa.Application.DTOs.LoaiCong
+@using SoGiaoCa.Application.DTOs.CongViecChuanHoa
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using SoGiaoCa.Components.Pages.Base
+@using SoGiaoCa.Domain.Entities
+@using SoGiaoCa.Infrastructure.Data
+@inherits SgcManagerBase
+
+@inject ICauHinhCaService CauHinhCaService
+@inject ILichTrucMacDinhService LichTrucMacDinhService
+@inject ILoaiCongService LoaiCongService
+@inject ICongViecChuanHoaService CongViecChuanService
+@inject ISnackbar Snackbar
+@inject IJSRuntime JSRuntime
+@inject IDbContextFactory<SGCDbContext> DbFactory
+
+<style>
+    .input-wrapper {
+        position: relative;
+        width: 100%;
+    }
+
+    .custom-input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        outline: none;
+    }
+
+        .custom-input:focus {
+            border-color: #594ae2;
+        }
+
+    .custom-suggestion-box {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: white;
+        border: 1px solid #d1d1d1;
+        border-radius: 4px;
+        z-index: 1500;
+        max-height: 200px;
+        overflow-y: auto;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .suggestion-item {
+        padding: 10px;
+        cursor: pointer;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 13px;
+    }
+
+        .suggestion-item:hover {
+            background-color: #f0efff;
+            color: #594ae2;
+        }
+
+    .staff-card {
+        border-radius: 8px;
+        border-top: 4px solid #594ae2;
+        background: #ffffff;
+        margin-bottom: 16px;
+        padding: 16px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .chip-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px;
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+    }
+
+    /* CSS ĐẶC BIỆT CHO MOBILE */
+    @@media (max-width: 600px) {
+        .staff-header {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 10px;
+        }
+
+        .staff-actions {
+            width: 100% !important;
+            flex-wrap: wrap;
+        }
+
+        .input-wrapper {
+            order: 1;
+            width: 100%;
+        }
+
+        .btn-add-task {
+            order: 2;
+            flex-grow: 1;
+        }
+
+        .switch-default {
+            order: 3;
+            width: 100%;
+            margin-left: 0 !important;
+        }
+    }
+</style>
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-2 mt-sm-4 pb-10">
+    <MudPaper Elevation="3" Class="pa-0">
+        <MudTabs Elevation="0" Rounded="false" ApplyEffectsToContainer="true"
+                 PanelClass="pa-2 pa-sm-4" @bind-ActivePanelIndex="_tabIndex" Color="Color.Primary">
+
+            @* --- TAB 1: CHẤM CÔNG --- *@
+            <MudTabPanel Text="1. Chấm công" Icon="@Icons.Material.Filled.HowToReg">
+                @if (_isLoading)
+                {
+                    <div class="d-flex flex-column align-center justify-center py-10">
+                        <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Large" />
+                    </div>
+                }
+                else
+                {
+                    <MudGrid Class="mb-4 align-center mt-2">
+                        <MudItem xs="6" sm="2"><MudDatePicker Label="Ngày" @bind-Date="_ngayLamViec" DateFormat="dd/MM/yyyy" Variant="Variant.Outlined" Margin="Margin.Dense" /></MudItem>
+                        <MudItem xs="6" sm="2">
+                            <MudSelect T="int" Label="Ca trực" @bind-Value="_selectedCaId" SelectedValuesChanged="OnShiftChanged" Variant="Variant.Outlined" Margin="Margin.Dense">
+                                @foreach (var ca in _listCauHinhCa)
+                                {
+                                    <MudSelectItem Value="@ca.Id">@ca.TenCa</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="8">
+                            <MudAutocomplete T="OrganizationTitlePerson" Label="Thêm người làm thay"
+                                             SearchFunc="@SearchNhanSu" Value="@_selectedPerson" ValueChanged="OnAddSubstitution"
+                                             ToStringFunc="@(p => p == null ? "" : $"{p.FullName} | {p.TitleName} | {p.OrganizationName}")"
+                                             Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true" />
+                        </MudItem>
+                    </MudGrid>
+
+                    <MudTable Items="@_listChamCong" Hover="true" Dense="true" Bordered="true" Striped="true" Breakpoint="Breakpoint.Sm">
+                        <HeaderContent>
+                            <MudTh>Nhân sự</MudTh>
+                            <MudTh>Loại công</MudTh>
+                            <MudTh Style="text-align:center">Ăn ca</MudTh>
+                            <MudTh>Ghi chú</MudTh>
+                            <MudTh></MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="Nhân sự"><b>@context.TenViTri</b><br />@context.HoTen</MudTd>
+                            <MudTd DataLabel="Loại công">
+                                <MudSelect T="int" Value="context.LoaiCongId" ValueChanged="@((int id) => OnLoaiCongChanged(context, id))" Dense="true" Variant="Variant.Text">
+                                    @foreach (var lc in _listLoaiCong)
+                                    {
+                                        <MudSelectItem Value="@lc.Id">@lc.Ten</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </MudTd>
+                            <MudTd DataLabel="Ăn ca" Style="text-align:center"><MudCheckBox @bind-Value="@context.IsAnCa" Color="Color.Warning" Disabled="@(!context.IsPresent)" /></MudTd>
+                            <MudTd DataLabel="Ghi chú"><MudTextField @bind-Value="@context.GhiChuNghi" Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
+                            <MudTd>@if (context.IsLamThay) {
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" OnClick="() => RemoveNhanSu(context)" />
+                        }
+</MudTd>
+                    </RowTemplate>
+                </MudTable>
+                <div class="d-flex justify-end mt-4"><MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="() => _tabIndex = 1">Tiếp tục</MudButton></div>
+                                }
+            </MudTabPanel>
+
+            @* --- TAB 2: GIAO VIỆC --- *@
+            <MudTabPanel Text="2. Giao việc" Icon="@Icons.Material.Filled.Assignment">
+
+                <div class="mb-4">
+                    <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Groups"
+                               Color="Color.Info" OnClick="@(() => _showQuickTask = !_showQuickTask)" FullWidth="true" Class="mb-2">
+                        @(_showQuickTask ? "Đóng giao nhóm" : "Giao việc cho nhóm")
+                    </MudButton>
+                    <MudCollapse Expanded="_showQuickTask">
+                        <MudPaper Class="pa-3 pa-sm-4 mb-4" Style="border: 2px dashed #594ae2; background-color: #f8f9fa;">
+                            <MudGrid Spacing="2">
+                                <MudItem xs="12">
+                                    <div class="chip-container">
+                                        @foreach (var staff in _listChamCong.Where(x => x.IsPresent))
+                                        {
+                                            <MudChip T="string" Variant="@(staff.IsSelectedForQuickTask? Variant.Filled: Variant.Outlined)" Color="Color.Primary" OnClick="@(() => staff.IsSelectedForQuickTask = !staff.IsSelectedForQuickTask)">@staff.HoTen</MudChip>
+                                        }
+                                    </div>
+                                </MudItem>
+                                <MudItem xs="12" sm="9">
+                                    <div class="input-wrapper">
+                                        <div class="d-flex align-center bg-white rounded border pr-2">
+                                            <input class="custom-input border-0" placeholder="Nội dung chung..." @bind="_quickTaskText" @oninput="HandleQuickTaskInput" />
+                                            <MudIconButton Icon="@Icons.Material.Filled.Mic" Size="Size.Small" OnClick="StartSpeechForQuickTask" />
+                                        </div>
+                                        @if (_quickSuggestions.Any())
+                                        {
+                                            <div class="custom-suggestion-box">
+                                                @foreach (var sug in _quickSuggestions)
+                                                {
+                                                    <div class="suggestion-item" @onclick="@(() => { _quickTaskText = sug.NoiDung; _quickSuggestions.Clear(); })">@sug.NoiDung</div>
+                                                }
+                                            </div>
+                                        }
+                                    </div>
+                                </MudItem>
+                                <MudItem xs="12" sm="3"><MudButton OnClick="ApplyQuickTask" Color="Color.Primary" Variant="Variant.Filled" FullWidth="true" Style="height:45px">Giao nhanh</MudButton></MudItem>
+                            </MudGrid>
+                        </MudPaper>
+                    </MudCollapse>
+                </div>
+
+                @foreach (var staff in _listChamCong.Where(x => x.IsPresent))
+                {
+                    <div class="staff-card">
+                        <div class="d-flex justify-space-between align-center staff-header mb-3">
+                            <MudText Color="Color.Primary"><b>@staff.TenViTri: @staff.HoTen</b></MudText>
+                            <div class="d-flex align-center gap-2 staff-actions" style="width: 75%">
+                                <div class="input-wrapper">
+                                    <div class="d-flex align-center border rounded bg-white pr-2 shadow-sm">
+                                        <input class="custom-input border-0" placeholder="Việc mới..." @bind="staff.TempTaskContent" @oninput="@((ChangeEventArgs e) => HandlePersonalInput(staff, e))" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Mic" Size="Size.Small" OnClick="@(() => StartSpeechForPersonal(staff))" />
+                                    </div>
+                                    @if (staff.PersonalSuggestions.Any())
+                                    {
+                                        <div class="custom-suggestion-box">
+                                            @foreach (var sug in staff.PersonalSuggestions)
+                                            {
+                                                <div class="suggestion-item" @onclick="@(() => { staff.TempTaskContent = sug.NoiDung; staff.PersonalSuggestions.Clear(); })">@sug.NoiDung</div>
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@(() => AddTaskFromTemp(staff))" Class="btn-add-task">Giao</MudButton>
+                                <MudSwitch @bind-Value="@staff.ShowCongViecMacDinh" Color="Color.Info" Size="Size.Small" Label="Việc chuẩn" Class="switch-default" />
+                            </div>
+                        </div>
+
+                        <MudTable Items="@staff.DanhSachNhiemVu.Where(t => !t.IsDefault || staff.ShowCongViecMacDinh)" Dense="true" Elevation="0" Context="task" Breakpoint="Breakpoint.None">
+                            <RowTemplate>
+                                <MudTd Style="width:45%; font-size: 0.85rem;">@(task.IsDefault ? "• " : "- ") @task.NoiDung</MudTd>
+                                <MudTd><MudTextField @bind-Value="task.KetQua" Placeholder="Kết quả..." Variant="Variant.Text" Margin="Margin.Dense" /></MudTd>
+                                <MudTd Style="width:30px">@if(!task.IsDefault){
+                                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" Size="Size.Small" OnClick="@(() => staff.DanhSachNhiemVu.Remove(task))" />
+                            }
+</MudTd>
+                        </RowTemplate>
+                    </MudTable>
+                </div>
+                                }
+                <div class="d-flex justify-end mt-6 gap-2">
+                    <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="SaveAllData" FullWidth="true" Size="Size.Large">Lưu sổ giao ca</MudButton>
+                </div>
+            </MudTabPanel>
+        </MudTabs>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    private int _tabIndex = 0;
+    private DateTime? _ngayLamViec = DateTime.Today;
+    private int _selectedCaId;
+    private bool _isLoading = false;
+    private bool _showQuickTask = false;
+    private List<CauHinhCaViewModel> _listCauHinhCa = new();
+    private List<LoaiCongViewModel> _listLoaiCong = new();
+    private List<ChamCongChiTietModel> _listChamCong = new();
+    private OrganizationTitlePerson? _selectedPerson;
+    private string _quickTaskText = "";
+    private List<WorkStatisticDto> _quickSuggestions = new();
+
+    protected override async Task LoadData()
+    {
+        _isLoading = true;
+        try
+        {
+            _listLoaiCong = await LoaiCongService.GetAllActiveAsync();
+            if (!ShiftHelper.GetList().Any())
+            {
+                var caData = await CauHinhCaService.GetActiveAsync();
+                ShiftHelper.SetData(caData);
+            }
+            _listCauHinhCa = ShiftHelper.GetList();
+            if (_selectedCaId == 0) _selectedCaId = ShiftHelper.GetCurrent()?.Id ?? (_listCauHinhCa.FirstOrDefault()?.Id ?? 0);
+            StateHasChanged();
+            await LoadLichTrucMacDinh();
+        }
+        finally { _isLoading = false; StateHasChanged(); }
+    }
+
+    private async Task LoadLichTrucMacDinh()
+    {
+        if (_selectedCaId == 0) return;
+        var data = await LichTrucMacDinhService.GetLichTrucTheoCaVaNgayAsync(_ngayLamViec.Value, _selectedCaId, _currentDonViId);
+        var defLC = _listLoaiCong.FirstOrDefault(x => x.Ten.ToLower().Contains("ca") && x.IsDiLam) ?? _listLoaiCong.First();
+        _listChamCong = new();
+        foreach (var x in data)
+        {
+            var model = new ChamCongChiTietModel { ViTriCongTacId = x.ViTriCongTacId, TenViTri = x.TenViTri, NhanSuId = x.NhanSuId, HoTen = x.TenNhanSu, IsPresent = true, IsAnCa = true, LoaiCongId = defLC.Id };
+            await FillDefaults(model);
+            _listChamCong.Add(model);
+        }
+    }
+
+    private async Task FillDefaults(ChamCongChiTietModel s)
+    {
+        // Lấy danh sách việc chuẩn đã được cấu hình cho Vị trí này
+        var tasks = await CongViecChuanService.GetByViTriAsync(s.ViTriCongTacId);
+        foreach (var t in tasks)
+        {
+            s.DanhSachNhiemVu.Add(new NhiemVuModel
+            {
+                // t.Id ở đây phải là Id của bản ghi trong bảng CongViecChuanHoa_ViTriCongTac
+                CongViecChuanHoaId = t.Id,
+                NoiDung = t.NoiDung,
+                IsDefault = true
+            });
+        }
+    }
+    private async Task OnShiftChanged() => await LoadLichTrucMacDinh();
+
+    private async Task HandleQuickTaskInput(ChangeEventArgs e)
+    {
+        _quickTaskText = e.Value?.ToString() ?? "";
+        if (_quickTaskText.Length < 2) { _quickSuggestions.Clear(); return; }
+        _quickSuggestions = await CongViecChuanService.GetSuggestionsAsync(_quickTaskText);
+    }
+
+    private async Task HandlePersonalInput(ChamCongChiTietModel staff, ChangeEventArgs e)
+    {
+        staff.TempTaskContent = e.Value?.ToString() ?? "";
+        if (staff.TempTaskContent.Length < 2) { staff.PersonalSuggestions.Clear(); return; }
+        staff.PersonalSuggestions = await CongViecChuanService.GetSuggestionsAsync(staff.TempTaskContent);
+    }
+
+    private void AddTaskFromTemp(ChamCongChiTietModel staff)
+    {
+        if (string.IsNullOrWhiteSpace(staff.TempTaskContent)) return;
+        staff.DanhSachNhiemVu.Add(new NhiemVuModel { NoiDung = staff.TempTaskContent });
+        staff.TempTaskContent = ""; staff.PersonalSuggestions.Clear();
+    }
+
+    private void ApplyQuickTask()
+    {
+        var selectedStaff = _listChamCong.Where(x => x.IsSelectedForQuickTask && x.IsPresent).ToList();
+        if (string.IsNullOrWhiteSpace(_quickTaskText) || !selectedStaff.Any()) return;
+        foreach (var s in selectedStaff) { s.DanhSachNhiemVu.Add(new NhiemVuModel { NoiDung = _quickTaskText }); s.IsSelectedForQuickTask = false; }
+        _quickTaskText = ""; _quickSuggestions.Clear(); _showQuickTask = false;
+    }
+
+    private async Task StartSpeechForQuickTask()
+    {
+        var text = await JSRuntime.InvokeAsync<string>("speechToText");
+        if (!string.IsNullOrEmpty(text)) { _quickTaskText = text; _quickSuggestions = await CongViecChuanService.GetSuggestionsAsync(text); }
+    }
+
+    private async Task StartSpeechForPersonal(ChamCongChiTietModel staff)
+    {
+        var text = await JSRuntime.InvokeAsync<string>("speechToText");
+        if (!string.IsNullOrEmpty(text)) { staff.TempTaskContent = text; staff.PersonalSuggestions = await CongViecChuanService.GetSuggestionsAsync(text); }
+    }
+
+    private void OnLoaiCongChanged(ChamCongChiTietModel item, int id)
+    {
+        item.LoaiCongId = id;
+        var lc = _listLoaiCong.First(x => x.Id == id);
+        item.IsPresent = lc.IsDiLam; item.IsAnCa = lc.IsDiLam;
+    }
+
+    private async Task<IEnumerable<OrganizationTitlePerson>> SearchNhanSu(string v, CancellationToken t) => MasterCache.SearchPeople(v, 15);
+
+    private async void OnAddSubstitution(OrganizationTitlePerson p)
+    {
+        if (p == null || _listChamCong.Any(x => x.NhanSuId == p.PersonId)) return;
+        var lc = _listLoaiCong.FirstOrDefault(x => x.Ten.ToLower().Contains("nhật") && x.IsDiLam) ?? _listLoaiCong.First();
+        var m = new ChamCongChiTietModel { NhanSuId = p.PersonId, HoTen = p.FullName, TenViTri = "Làm thay", IsPresent = true, IsAnCa = true, LoaiCongId = lc.Id, IsLamThay = true };
+        await FillDefaults(m);
+        _listChamCong.Add(m); _selectedPerson = null; StateHasChanged();
+    }
+
+    private void RemoveNhanSu(ChamCongChiTietModel item) => _listChamCong.Remove(item);
+ 
+
+    private async Task SaveAllData()
+    {
+        if (!_listChamCong.Any()) return;
+        _isLoading = true;
+        using var context = DbFactory.CreateDbContext();
+        using var transaction = await context.Database.BeginTransactionAsync();
+        try
+        {
+            var listViTriNhaAn = await context.ViTriCongTacNhaAnCas.AsNoTracking().ToListAsync();
+            var now = DateTime.Now;
+            var date = _ngayLamViec ?? DateTime.Today;
+
+            foreach (var staff in _listChamCong)
+            {
+                if (staff.IsPresent)
+                {
+                    context.LichTrucThucTes.Add(new LichTrucThucTe { NgayTruc = date, MaCaId = _selectedCaId, NhanSuThucTeId = staff.NhanSuId, ViTriCongTacId = staff.ViTriCongTacId, CreatedBy = UserId, SessionId = Guid.NewGuid(), CreatedDate = now, ModifiedDate = now });
+                }
+                if (staff.IsAnCa)
+                {
+                    var nhaAnConfig = listViTriNhaAn.FirstOrDefault(x => x.ViTriCongTacId == staff.ViTriCongTacId);
+                    context.DangKyAnCaChiTiets.Add(new DangKyAnCaChiTiet { PersonId = staff.NhanSuId, MaCaId = _selectedCaId, NgayDangKy = date, NhaAnId = nhaAnConfig?.NhaAnCaId, SoSuatAn = 1, CreatedBy = UserId, SessionId = Guid.NewGuid(), CreatedDate = now, ModifiedDate = now });
+                }
+                foreach (var task in staff.DanhSachNhiemVu)
+                {
+                    if (!string.IsNullOrWhiteSpace(task.NoiDung))
+                    {
+                        context.GiaoViecs.Add(new GiaoViec
+                        {
+                            NguoiGiaoId = UserId,
+                            NguoiThucHienId = staff.NhanSuId,
+                            // SỬA LỖI TẠI ĐÂY: Nếu ID <= 0 thì ép về NULL để tránh lỗi FK
+                            CongViecId = (task.CongViecChuanHoaId.HasValue && task.CongViecChuanHoaId.Value > 0) ? task.CongViecChuanHoaId : (int?)null,
+                            NoiDungGiaoViec = task.NoiDung,
+                            TrangThaiGiaoViec = "Đã giao việc",
+                            TrangThaiXacNhanViec = string.IsNullOrWhiteSpace(task.KetQua) ? "ChuaThucHien" : "DaHoanThanh",
+                            TyLeHoanThanh = string.IsNullOrWhiteSpace(task.KetQua) ? 0 : 100,
+                            Description = task.KetQua,
+                            CreatedBy = UserId,
+                            SessionId = Guid.NewGuid(),
+                            CreatedDate = now,
+                            ModifiedDate = now,
+                            IsActive = true,
+                            Status = 1,
+                            NgayGiaoViec = date ,
+                            CaId = _selectedCaId,
+                            ViTriCongTacId = staff.ViTriCongTacId,
+
+                        });
+                    }
+                }
+            }
+            await context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            Snackbar.Add("Lưu sổ thành công!", Severity.Success);
+        }
+        catch (DbUpdateException dbEx)
+        {
+            await transaction.RollbackAsync();
+            Snackbar.Add($"Lỗi SQL: {dbEx.InnerException?.Message ?? dbEx.Message}", Severity.Error);
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync();
+            Snackbar.Add($"Lỗi: {ex.Message}", Severity.Error);
+        }
+        finally { _isLoading = false; StateHasChanged(); }
+    }
+
+
+    public class ChamCongChiTietModel
+    {
+        public int ViTriCongTacId { get; set; }
+        public string TenViTri { get; set; } = "";
+        public int NhanSuId { get; set; }
+        public string HoTen { get; set; } = "";
+        public bool IsPresent { get; set; }
+        public bool IsAnCa { get; set; }
+        public int LoaiCongId { get; set; }
+        public string GhiChuNghi { get; set; } = "";
+        public List<NhiemVuModel> DanhSachNhiemVu { get; set; } = new();
+        public bool ShowCongViecMacDinh { get; set; }
+        public bool IsLamThay { get; set; }
+        public string TempTaskContent { get; set; } = "";
+        public List<WorkStatisticDto> PersonalSuggestions { get; set; } = new();
+        public bool IsSelectedForQuickTask { get; set; }
+        public override string ToString() => HoTen;
+    }
+
+    public class NhiemVuModel
+    {
+        public int? CongViecChuanHoaId { get; set; }
+        public string NoiDung { get; set; } = "";
+        public string KetQua { get; set; } = "";
+        public bool IsDefault { get; set; }
+    }
+}

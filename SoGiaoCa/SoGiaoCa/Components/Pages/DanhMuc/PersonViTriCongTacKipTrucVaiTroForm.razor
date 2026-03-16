@@ -1,0 +1,203 @@
+﻿@using MudBlazor
+@using SoGiaoCa.Application.DTOs.ChucDanhToChucCaNhanCache
+@using SoGiaoCa.Application.DTOs.KipTruc
+@using SoGiaoCa.Application.DTOs.PersonViTriCongTacKipTrucVaiTro
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using SoGiaoCa.Application.Interfaces.Repositories
+@using SoGiaoCa.Domain.Entities
+@inherits SoGiaoCa.Components.Pages.Base.SgcManagerBase
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.AssignmentInd" Class="mr-3 mb-n1" />
+            @(Model.Id == 0 ? "Thêm Phân Quyền Mới" : $"Sửa Phân Quyền: {Model.TenNhanVien}")
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" @bind-IsValid="@_success">
+            <MudGrid Spacing="2" Class="pt-2">
+                @* 1. Chọn Nhân viên từ MasterCache *@
+                <MudItem xs="12">
+                    <MudAutocomplete T="OrganizationTitlePerson"
+                                     Label="Nhân viên"
+                                     Value="@_selectedPerson"
+                                     SearchFunc="@SearchPersons"
+                                     ToStringFunc="@(p => p?.FullName)"
+                                     ValueChanged="@OnPersonSelected"
+                                     Required="true"
+                                     RequiredError="Phải chọn nhân viên"
+                                     Variant="Variant.Outlined"
+                                     AdornmentIcon="@Icons.Material.Filled.Search" />
+                </MudItem>
+
+                @* 2. Chọn Vị trí công tác *@
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="int" Label="Vị trí công tác" @bind-Value="Model.ViTriCongTacId"
+                               Required="true" Variant="Variant.Outlined" AnchorOrigin="Origin.BottomCenter">
+                        @foreach (var item in _listViTri)
+                        {
+                            <MudSelectItem Value="@item.Id">@item.TenViTri</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+
+                @* 3. Chọn Kíp trực (Mới thêm) *@
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="int?" Label="Kíp trực" @bind-Value="Model.KipTrucId"
+                               Variant="Variant.Outlined" AnchorOrigin="Origin.BottomCenter" Clearable="true">
+                        <MudSelectItem T="int?" Value="null">-- Không trực kíp --</MudSelectItem>
+                        @foreach (var item in _listKip)
+                        {
+                            <MudSelectItem T="int?" Value="@item.Id">@item.TenKip</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+
+                @* 4. Chọn Vai trò *@
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="int" Label="Vai trò" @bind-Value="Model.VaiTroId"
+                               Required="true" Variant="Variant.Outlined" AnchorOrigin="Origin.BottomCenter">
+                        @foreach (var item in _listVaiTro)
+                        {
+                            <MudSelectItem Value="@item.Id">@item.TenVaiTro</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+
+                @* 5. Chọn Cấp quản lý *@
+                <MudItem xs="12" sm="6">
+                    <MudSelect T="int" Label="Cấp quản lý" @bind-Value="Model.CapQuanLyId"
+                               Required="true" Variant="Variant.Outlined" AnchorOrigin="Origin.BottomCenter">
+                        @foreach (var item in _listCap)
+                        {
+                            <MudSelectItem Value="@item.Id">@item.TenCapQuanLy</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+
+                @* 6. Độ ưu tiên *@
+                <MudItem xs="12" sm="12">
+                    <MudNumericField T="byte"  Label="Độ ưu tiên (1-255)" @bind-Value="Model.DoUuTien"
+                                     Min="1" Max="255" Variant="Variant.Outlined" />
+                </MudItem>
+
+                @* 7. Mô tả *@
+                <MudItem xs="12">
+                    <MudTextField Label="Ghi chú / Mô tả" @bind-Value="Model.Description"
+                                  Lines="2" Variant="Variant.Outlined" />
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Hủy bỏ</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled"
+                   Disabled="@(!_success || _isSaving)" OnClick="Submit">
+            @if (_isSaving)
+            {
+                <MudProgressCircular Class="ms-n1" Size="Size.Small" Indeterminate="true" />
+                <MudText Class="ms-2">Đang lưu...</MudText>
+            }
+            else
+            {
+                <MudText>Lưu dữ liệu</MudText>
+            }
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+
+    // Model được truyền từ Manager vào
+    [Parameter] public PersonViTriCongTacKipTrucVaiTroFormModel Model { get; set; } = new();
+
+    [Inject] private IPersonViTriCongTacKipTrucVaiTroService Service { get; set; } = default!;
+    [Inject] private IViTriCongTacRepository ViTriRepo { get; set; } = default!;
+    [Inject] private IVaiTroRepository VaiTroRepo { get; set; } = default!;
+    [Inject] private ICapQuanLyRepository CapRepo { get; set; } = default!;
+    [Inject] private IKipTrucService KipService { get; set; } = default!;
+
+    private MudForm _form = default!;
+    private bool _success;
+    private bool _isSaving;
+    private OrganizationTitlePerson? _selectedPerson;
+
+    private List<ViTriCongTac> _listViTri = new();
+    private List<VaiTro> _listVaiTro = new();
+    private List<CapQuanLy> _listCap = new();
+    private List<KipTrucViewModel> _listKip = new();
+
+    // Sử dụng LoadData của SgcManagerBase để khởi tạo dữ liệu
+    protected override async Task LoadData()
+    {
+        // Tải danh mục từ DB nội bộ
+        _listViTri = (await ViTriRepo.GetAllActiveAsync()).ToList();
+        _listVaiTro = (await VaiTroRepo.GetAllActiveAsync()).ToList();
+        _listCap = (await CapRepo.GetAllActiveAsync()).ToList();
+
+        // Tải danh sách Kíp trực
+        _listKip = await KipService.GetAllAsync();
+
+        // Nếu là Edit: Tìm nhân viên trong MasterCache (đã có sẵn trong Base) để hiển thị
+        if (Model.Id != 0)
+        {
+            _selectedPerson = MasterCache.AllPeople.FirstOrDefault(x => x.PersonId == Model.PersonId);
+        }
+    }
+
+    private Task<IEnumerable<OrganizationTitlePerson>> SearchPersons(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+            return Task.FromResult(MasterCache.AllPeople.Take(10));
+
+        var result = MasterCache.AllPeople
+            .Where(x => x.FullName.Contains(value, StringComparison.OrdinalIgnoreCase))
+            .Take(20);
+
+        return Task.FromResult(result);
+    }
+
+    private void OnPersonSelected(OrganizationTitlePerson person)
+    {
+        _selectedPerson = person;
+        Model.PersonId = person?.PersonId ?? 0;
+        Model.TenNhanVien = person?.FullName;
+    }
+
+    private async Task Submit()
+    {
+        await _form.Validate();
+        if (!_form.IsValid) return;
+
+        _isSaving = true;
+        try
+        {
+            // Truy cập trực tiếp UserId và Gid từ lớp cha SgcManagerBase
+            // Vì file này @inherits nên có quyền truy cập vào protected members
+            Model.UserId = base.UserId;
+
+            if (Guid.TryParse(base.Gid, out Guid guidVal))
+                Model.SessionId = guidVal;
+
+            await Service.SaveAsync(Model);
+
+            Snackbar.Add("Lưu dữ liệu thành công", Severity.Success);
+
+            // Trả về kết quả thành công để Manager gọi LoadData()
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isSaving = false;
+        }
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

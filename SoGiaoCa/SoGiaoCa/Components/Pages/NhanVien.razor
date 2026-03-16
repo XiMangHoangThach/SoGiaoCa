@@ -1,0 +1,142 @@
+﻿@page "/nhiemvu"
+@using MudBlazor
+@using System.Threading.Tasks
+
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.Medium" Class="my-8">
+    <MudCard Elevation="8">
+        <MudCardHeader>
+            <CardHeaderContent>
+                <MudText Typo="Typo.h5" Color="Color.Tertiary">
+                    <MudIcon Icon="@Icons.Material.Filled.TaskAlt" Class="mr-2" />
+                    THEO DÕI VÀ XÁC NHẬN NHIỆM VỤ
+                </MudText>
+                <MudDivider Class="my-3" />
+            </CardHeaderContent>
+        </MudCardHeader>
+
+        <MudCardContent>
+            @if (CurrentTask != null)
+            {
+                <MudAlert Severity="Severity.Normal" Class="mb-4">
+                    <MudText Typo="Typo.subtitle1" Class="font-weight-bold">@CurrentTask.TenNhiemVu</MudText>
+                    <MudText Typo="Typo.body2">
+                        **Người giao:** @CurrentTask.NguoiGiao
+                        | **Hạn chót:** @CurrentTask.HanChot.ToString("dd/MM/yyyy HH:mm")
+                    </MudText>
+                </MudAlert>
+
+                <MudText Typo="Typo.h6" Class="mt-4 mb-2">Mô tả chi tiết</MudText>
+                <MudTextField Value="@CurrentTask.MoTa" ReadOnly="true" Lines="4" Variant="Variant.Outlined"
+                              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Description" />
+
+                <MudDivider Class="my-6" />
+
+                <MudText Typo="Typo.h6" Class="mb-4 d-flex align-center">
+                    <MudIcon Icon="@Icons.Material.Filled.AccessTime" Class="mr-2" Color="Color.Primary" />
+                    Báo cáo Tình trạng Hoàn thành
+                </MudText>
+
+                <MudText Typo="Typo.subtitle1" Class="mt-2">Tiến độ: **@CompletionPercentage%**</MudText>
+                <MudSlider @bind-Value="CompletionPercentage" Min="0" Max="100" Step="1" Color="Color.Primary" />
+
+                <MudTextField @bind-Value="Notes" Label="Ghi chú & Giải trình (Tối đa 500 ký tự)" Lines="3"
+                              Variant="Variant.Outlined" Class="mt-4" MaxLength="500" />
+
+                <div class="d-flex justify-content-end mt-6">
+                    <MudButton Variant="Variant.Filled" Color="Color.Success" Size="Size.Large"
+                               OnClick="SubmitConfirmation" Disabled="@IsSubmitting">
+                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Class="mr-1" />
+                        @if (IsSubmitting)
+                        {
+                            <MudProgressCircular Class="mr-1" Indeterminate="true" Size="Size.Small" Color="Color.Inherit" />
+                            <span>Đang gửi...</span>
+                        }
+                        else
+                        {
+                            <span>XÁC NHẬN HOÀN THÀNH</span>
+                        }
+                    </MudButton>
+                </div>
+            }
+            else
+            {
+                <MudText Typo="Typo.body1" Class="text-center py-8 mud-text-secondary">
+                    <MudIcon Icon="@Icons.Material.Filled.Info" Class="mb-2" Size="Size.Large" />
+                    <br />
+                    Hiện tại bạn không có nhiệm vụ nào đang chờ xử lý.
+                </MudText>
+            }
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+@code {
+    // --- VIEW MODEL ---
+    public class TaskViewModel
+    {
+        public int Id { get; set; }
+        public string TenNhiemVu { get; set; } = string.Empty;
+        public string MoTa { get; set; } = string.Empty;
+        public string NguoiGiao { get; set; } = string.Empty;
+        public DateTime HanChot { get; set; }
+        public bool IsCompleted { get; set; } = false;
+    }
+
+    // --- STATE ---
+    private TaskViewModel? CurrentTask;
+    private int CompletionPercentage { get; set; } = 0; // Tỷ lệ hoàn thành
+    private string Notes { get; set; } = string.Empty; // Ghi chú của nhân viên
+    private bool IsSubmitting { get; set; } = false;
+
+    // --- LIFECYCLE & DỮ LIỆU MẪU ---
+    protected override void OnInitialized()
+    {
+        // Giả lập nhiệm vụ được giao
+        CurrentTask = new TaskViewModel
+        {
+            Id = 101,
+            TenNhiemVu = "Kiểm tra và hiệu chỉnh máy cắt laser Line 5",
+            MoTa = "Thực hiện theo checklist bảo trì P2. Kiểm tra độ chính xác của tia laser, bôi trơn các trục di chuyển, và báo cáo lại kết quả hiệu chuẩn.",
+            NguoiGiao = "Trưởng ca Nguyễn Văn A",
+            HanChot = DateTime.Now.AddHours(4),
+            IsCompleted = false
+        };
+    }
+
+    // --- LOGIC XỬ LÝ HÀNH ĐỘNG ---
+    private async Task SubmitConfirmation()
+    {
+        // 1. Kiểm tra logic (ví dụ: không cho phép gửi khi 0% trừ khi có ghi chú rõ ràng)
+        if (CompletionPercentage == 0 && string.IsNullOrWhiteSpace(Notes))
+        {
+            Snackbar.Add("Vui lòng cập nhật tiến độ hoặc ghi chú nếu chưa hoàn thành.", Severity.Warning);
+            return;
+        }
+
+        IsSubmitting = true;
+
+        // Giả lập gửi dữ liệu lên Backend
+        await Task.Delay(1000);
+
+        // 2. Xử lý kết quả
+        if (CompletionPercentage == 100)
+        {
+            // Cập nhật trạng thái
+            if (CurrentTask != null) CurrentTask.IsCompleted = true;
+            CurrentTask = null; // Xóa nhiệm vụ khỏi giao diện
+
+            Snackbar.Add("Xác nhận hoàn thành 100% nhiệm vụ thành công!", Severity.Success);
+        }
+        else
+        {
+            // Báo cáo tiến độ
+            Snackbar.Add($"Đã báo cáo tiến độ {CompletionPercentage}% với ghi chú: {Notes}", Severity.Info);
+        }
+
+        IsSubmitting = false;
+        // Reset ghi chú sau khi gửi
+        Notes = string.Empty;
+    }
+}

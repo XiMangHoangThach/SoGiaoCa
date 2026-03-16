@@ -1,0 +1,36 @@
+﻿# Visual Studio
+.vs/
+*.user
+*.suo
+*.vsidx
+
+# Build folders
+bin/
+obj/
+
+# Logs
+logs/
+*.log
+
+# Publish
+out/
+dist/
+
+# Temp
+*.tmp
+*.temp
+*.cache
+
+# ASP.NET generated files
+wwwroot/
+
+# Rider / JetBrains
+.idea/
+
+# Others
+*.dbmdl
+*.jfm
+
+# Do not commit local settings
+Properties/launchSettings.json
+appsettings.Development.json

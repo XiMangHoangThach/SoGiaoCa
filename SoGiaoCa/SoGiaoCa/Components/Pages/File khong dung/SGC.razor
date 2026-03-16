@@ -1,0 +1,385 @@
+﻿@page "/SGC"
+@using MudBlazor
+@using System.ComponentModel.DataAnnotations
+@using static SGC
+
+@inject ISnackbar Snackbar
+
+<MudGrid Class="pa-4">
+    <MudItem xs="12" sm="10" md="8" Class="mx-auto">
+        <MudCard Elevation="8">
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h5" Class="d-flex align-center">
+                        <MudIcon Icon="@Icons.Material.Filled.SwapHoriz" Color="@Color.Error" Class="mr-2" />
+                        BIÊN BẢN GIAO CA TRỰC - @CurrentShift
+                    </MudText>
+                    <MudText Typo="Typo.subtitle2" Color="@Color.Secondary">Người Giao: @HandoverData.NguoiGiao | Ngày: @DateTime.Today.ToString("dd/MM/yyyy")</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+
+            <MudCardContent>
+
+                <MudText Typo="Typo.h6" Class="mb-3">I. THÔNG TIN LUÂN CHUYỂN CA</MudText>
+
+                <MudGrid Spacing="3">
+                    <MudItem xs="12" sm="6">
+                        <MudText Typo="Typo.subtitle1" Color="Color.Primary" Class="mb-1">TỪ CA TRƯỚC (GIAO)</MudText>
+                        <MudStack Spacing="1">
+                            <MudText Typo="Typo.body2">**Ca Giao:** @HandoverData.CaGiao</MudText>
+                            <MudText Typo="Typo.body2">**Trưởng Ca Giao:** @HandoverData.NguoiGiao</MudText>
+                        </MudStack>
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6">
+                        <MudText Typo="Typo.subtitle1" Color="Color.Tertiary" Class="mb-1">SANG CA TIẾP THEO (NHẬN)</MudText>
+                        <MudSelect T="NhanSuViewModel" Label="Chọn Trưởng ca tiếp nhận"
+                                   @bind-Value="HandoverData.NguoiNhanCa"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentIcon="@Icons.Material.Filled.Person"
+                                   Required="true" RequiredError="Vui lòng chọn người nhận ca">
+                            @foreach (var ns in DanhSachTrưởngCa)
+                            {
+                                <MudSelectItem Value="ns">@ns.HoTen (@ns.CaMacDinh)</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                </MudGrid>
+
+                <MudDivider Class="my-4" />
+
+                <MudText Typo="Typo.h6" Class="mb-3">II. TỔNG KẾT VÀ CÔNG VIỆC</MudText>
+
+                <MudExpansionPanel Class="mb-4" IsInitiallyExpanded="false" Color="Color.Warning" Variant="Variant.Outlined">
+                    <TitleContent>
+                        <MudText Typo="Typo.subtitle2">
+                            Nội dung Tổng kết/Mặc định từ ca trước (Ca: **@HandoverData.CaGiao**)
+                        </MudText>
+                    </TitleContent>
+                    <ChildContent>
+                        <MudTextField T="string" Label="Nội dung Giao ca Mặc định/Tổng kết ca trước"
+                                      @bind-Value="HandoverData.NoiDungGiaoCaChung"
+                                      Lines="5"
+                                      Variant="Variant.Outlined" />
+                    </ChildContent>
+                </MudExpansionPanel>
+
+
+                <MudDivider Class="my-4">CÔNG VIỆC ĐÃ HOÀN THÀNH TRONG CA HIỆN TẠI</MudDivider>
+                @if (HandoverData.ViecDaLam.Any())
+                {
+                    <MudStack Spacing="2" Class="mb-4">
+                        @foreach (var item in HandoverData.ViecDaLam.ToList())
+                        {
+                            <MudPaper Class="d-flex flex-wrap align-center pa-2" Elevation="2" Outlined="true">
+                                <MudGrid Spacing="1" Class="flex-grow-1">
+                                    <MudItem xs="10" md="10">
+                                        <MudTextField T="string" @bind-Value="item.NoiDung"
+                                                      Label="Mô tả công việc đã làm"
+                                                      Variant="Variant.Text" Margin="Margin.Dense" />
+                                    </MudItem>
+                                    <MudItem xs="2" md="2" Class="d-flex justify-end align-self-end">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small"
+                                                       Color="@Color.Error" Title="Xóa"
+                                                       OnClick="@(() => RemoveJobDoneItem(item))" />
+                                    </MudItem>
+                                </MudGrid>
+                            </MudPaper>
+                        }
+                    </MudStack>
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Info" Class="mb-4">Chưa có công việc nào được ghi nhận đã hoàn thành trong ca này.</MudAlert>
+                }
+
+                <MudPaper Class="d-flex flex-wrap flex-md-nowrap align-center pa-2 mb-4" Outlined="true">
+                    <MudTextField T="string" @bind-Value="HandoverData.NewViecDaLamItem.NoiDung"
+                                  Placeholder="Thêm công việc đã hoàn thành..."
+                                  Class="flex-grow-1 mr-2 mb-2 mb-md-0"
+                                  Variant="Variant.Text" Margin="Margin.Dense" />
+
+                    <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Medium"
+                                   Color="@Color.Success" Title="Thêm mới"
+                                   OnClick="AddJobDoneItem" />
+                </MudPaper>
+
+
+                <MudDivider Class="my-4">VIỆC TỒN ĐỌNG/CẦN XỬ LÝ (Từ Ca Trước Chuyển Giao)</MudDivider>
+
+                @if (HandoverData.ViecTonDong.Any())
+                {
+                    <MudStack Spacing="2" Class="mb-4">
+                        @foreach (var item in HandoverData.ViecTonDong.ToList())
+                        {
+                            <MudPaper Class="d-flex flex-wrap align-center pa-2" Elevation="2" Outlined="true">
+                                <MudGrid Spacing="1" Class="flex-grow-1">
+
+                                    <MudItem xs="12" md="6">
+                                        <MudTextField T="string" @bind-Value="item.NoiDung"
+                                                      Label="Nội dung tồn đọng"
+                                                      Variant="Variant.Text" Margin="Margin.Dense" />
+                                    </MudItem>
+
+                                    <MudItem xs="6" md="2">
+                                        <MudSelect T="string" @bind-Value="item.MucDo" Label="Mức độ"
+                                                   Style="min-width:100px;" Variant="Variant.Text" Margin="Margin.Dense">
+                                            <MudSelectItem Value="@("Rất Gấp")">Rất Gấp</MudSelectItem>
+                                            <MudSelectItem Value="@("Gấp")">Gấp</MudSelectItem>
+                                            <MudSelectItem Value="@("Thường")">Thường</MudSelectItem>
+                                        </MudSelect>
+                                    </MudItem>
+
+                                    <MudItem xs="6" md="2">
+                                        <MudSelect T="string" @bind-Value="item.TrangThai" Label="Trạng thái"
+                                                   Style="min-width:130px;" Variant="Variant.Text" Margin="Margin.Dense">
+                                            <MudSelectItem Value="@("Tồn đọng")">Tồn đọng</MudSelectItem>
+                                            <MudSelectItem Value="@("Đang xử lý")">Đang xử lý</MudSelectItem>
+                                            <MudSelectItem Value="@("Đã xử lý")">Đã xử lý</MudSelectItem>
+                                        </MudSelect>
+                                    </MudItem>
+
+                                    <MudItem xs="12" md="2" Class="d-flex justify-end align-self-end">
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small"
+                                                       Color="@Color.Error" Title="Xóa việc tồn đọng"
+                                                       OnClick="@(() => RemoveGiaoCaItem(item))" />
+                                    </MudItem>
+                                </MudGrid>
+                            </MudPaper>
+                        }
+                    </MudStack>
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Info" Class="mb-4">Ca trước không có việc tồn đọng nào cần chuyển giao.</MudAlert>
+                }
+
+                <MudDivider Class="my-3" Light="true">Thêm mới công việc tồn đọng cho ca tiếp theo</MudDivider>
+
+                <MudPaper Class="d-flex flex-wrap flex-md-nowrap align-center pa-2" Outlined="true">
+                    <MudTextField T="string" @bind-Value="HandoverData.NewTonDongItem.NoiDung"
+                                  Placeholder="Nhập nội dung tồn đọng mới..."
+                                  Class="flex-grow-1 mr-2 mb-2 mb-md-0"
+                                  Variant="Variant.Text" Margin="Margin.Dense" />
+
+                    <MudSelect T="string" @bind-Value="HandoverData.NewTonDongItem.MucDo" Placeholder="Chọn mức độ" Class="mr-2" Style="width:150px;" Required="true" RequiredError="Chọn mức độ">
+                        <MudSelectItem Value="@("Rất Gấp")">Rất Gấp</MudSelectItem>
+                        <MudSelectItem Value="@("Gấp")">Gấp</MudSelectItem>
+                        <MudSelectItem Value="@("Thường")">Thường</MudSelectItem>
+                    </MudSelect>
+
+                    <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Medium"
+                                   Color="@Color.Success" Title="Thêm mới"
+                                   OnClick="AddTonDongItem" />
+                </MudPaper>
+
+            </MudCardContent>
+
+            <MudCardActions Class="d-flex justify-end pa-4">
+
+                <MudButton Variant="@Variant.Outlined" Color="@Color.Primary"
+                           OnClick="ReceiveShift" Disabled="@_processing">
+                    <MudIcon Icon="@Icons.Material.Filled.AssignmentTurnedIn" Class="mr-1" />
+                    @if (_processing && _currentAction == "Receive")
+                    {
+                        <span>Đang tiếp nhận...</span>
+                    }
+                    else
+                    {
+                        <span>TIẾP NHẬN CA TỪ CA TRƯỚC</span>
+                    }
+                </MudButton>
+
+                <MudButton Variant="@Variant.Filled" Color="@Color.Error"
+                           OnClick="SubmitHandover" Disabled="@_processing">
+                    <MudIcon Icon="@Icons.Material.Filled.Send" Class="mr-1" />
+                    @if (_processing && _currentAction == "Submit")
+                    {
+                        <span>Đang giao ca...</span>
+                    }
+                    else
+                    {
+                        <span>GIAO CA CHO CA SAU</span>
+                    }
+                </MudButton>
+            </MudCardActions>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    // --- FORM STATE & MOCK DATA ---
+    private bool _processing = false;
+    private string _currentAction = string.Empty;
+
+    // Ca hiện tại của Trưởng ca đang thao tác
+    private string CurrentShift = "CA2 (14:00 - 22:00)";
+
+    // Dữ liệu mô phỏng cho danh sách Trưởng ca tiếp theo
+    private List<NhanSuViewModel> DanhSachTrưởngCa = new()
+    {
+        new NhanSuViewModel { Id = 101, HoTen = "Trần Văn G", CaMacDinh = "CA3" },
+        new NhanSuViewModel { Id = 102, HoTen = "Lê Thị H", CaMacDinh = "CA3" },
+        new NhanSuViewModel { Id = 103, HoTen = "Phạm Văn I", CaMacDinh = "Hành chính" },
+    };
+
+    // --- VIEW MODELS ---
+    public class NhanSuViewModel
+    {
+        public int Id { get; set; }
+        public string HoTen { get; set; }
+        public string CaMacDinh { get; set; }
+    }
+
+    // VIEW MODEL CHUNG CHO CẢ VIỆC ĐÃ LÀM VÀ VIỆC TỒN ĐỌNG
+    public class GiaoCaItem
+    {
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public string NoiDung { get; set; }
+        // Chỉ dùng cho ViecTonDong, không dùng cho ViecDaLam
+        public string MucDo { get; set; }
+        public string TrangThai { get; set; }
+    }
+
+    public class ShiftHandoverViewModel
+    {
+        // Thông tin CA TRƯỚC (Giao)
+        public string CaGiao { get; set; } = "CA1 (06:00 - 14:00)";
+        public string NguoiGiao { get; set; } = "Nguyễn Văn X";
+        public string NoiDungGiaoCaChung { get; set; }
+
+        // Danh sách công việc đã hoàn thành (MỚI)
+        public List<GiaoCaItem> ViecDaLam { get; set; } = new();
+        public GiaoCaItem NewViecDaLamItem { get; set; } = new GiaoCaItem();
+
+        // Danh sách công việc tồn đọng (Từ ca trước)
+        public List<GiaoCaItem> ViecTonDong { get; set; } = new();
+        public GiaoCaItem NewTonDongItem { get; set; } = new GiaoCaItem { MucDo = "Gấp" };
+
+        // Thông tin CA SAU (Nhận - do ca hiện tại chọn)
+        public NhanSuViewModel NguoiNhanCa { get; set; }
+    }
+
+    private ShiftHandoverViewModel HandoverData = new();
+
+    // --- LOGIC XỬ LÝ ---
+
+    protected override void OnInitialized()
+    {
+        // Khởi tạo dữ liệu GIAO CA MẶC ĐỊNH TỪ CA TRƯỚC
+        HandoverData.NoiDungGiaoCaChung = "Ca trực ổn định, không có sự cố lớn. Đã hoàn thành 95% mục tiêu sản lượng ngày. Đề nghị ca sau theo dõi chặt chẽ nhiệt độ lò X và lịch bảo trì máy nén.";
+
+        // Dữ liệu việc tồn đọng TỪ CA TRƯỚC
+        HandoverData.ViecTonDong = new List<GiaoCaItem>
+        {
+            new GiaoCaItem { NoiDung = "Chờ vật tư thay thế cho bơm Y", MucDo = "Rất Gấp", TrangThai = "Tồn đọng" },
+            new GiaoCaItem { NoiDung = "Máy nén khí Z phát ra tiếng ồn lạ", MucDo = "Gấp", TrangThai = "Tồn đọng" },
+        };
+
+        // Dữ liệu công việc đã làm trong ca hiện tại (ví dụ)
+        HandoverData.ViecDaLam = new List<GiaoCaItem>
+        {
+            new GiaoCaItem { NoiDung = "Hoàn thành kiểm tra an toàn định kỳ khu vực B." },
+            new GiaoCaItem { NoiDung = "Đã báo cáo sản lượng ca lên hệ thống ERP." }
+        };
+
+        // Chọn người nhận ca mặc định
+        HandoverData.NguoiNhanCa = DanhSachTrưởngCa.FirstOrDefault();
+    }
+
+    // --- LOGIC VIỆC ĐÃ LÀM ---
+    private void RemoveJobDoneItem(GiaoCaItem item)
+    {
+        HandoverData.ViecDaLam.Remove(item);
+        Snackbar.Add($"Đã xóa công việc đã làm: {item.NoiDung}", Severity.Warning);
+    }
+
+    private void AddJobDoneItem()
+    {
+        if (string.IsNullOrWhiteSpace(HandoverData.NewViecDaLamItem.NoiDung))
+        {
+            Snackbar.Add("Vui lòng nhập nội dung công việc đã hoàn thành.", Severity.Error);
+            return;
+        }
+
+        var newItem = new GiaoCaItem
+        {
+            NoiDung = HandoverData.NewViecDaLamItem.NoiDung.Trim(),
+        };
+
+        HandoverData.ViecDaLam.Add(newItem);
+        HandoverData.NewViecDaLamItem = new GiaoCaItem();
+        Snackbar.Add("Đã thêm công việc đã làm mới.", Severity.Info);
+    }
+
+    // --- LOGIC VIỆC TỒN ĐỌNG ---
+    private void RemoveGiaoCaItem(GiaoCaItem item)
+    {
+        HandoverData.ViecTonDong.Remove(item);
+        Snackbar.Add($"Đã xóa công việc tồn đọng: {item.NoiDung}", Severity.Warning);
+    }
+
+    private void AddTonDongItem()
+    {
+        if (string.IsNullOrWhiteSpace(HandoverData.NewTonDongItem.NoiDung) || string.IsNullOrWhiteSpace(HandoverData.NewTonDongItem.MucDo))
+        {
+            Snackbar.Add("Vui lòng nhập đầy đủ Nội dung và chọn Mức độ.", Severity.Error);
+            return;
+        }
+
+        var newItem = new GiaoCaItem
+        {
+            NoiDung = HandoverData.NewTonDongItem.NoiDung.Trim(),
+            MucDo = HandoverData.NewTonDongItem.MucDo,
+            TrangThai = "Tồn đọng" // Việc mới luôn mặc định là Tồn đọng
+        };
+
+        HandoverData.ViecTonDong.Add(newItem);
+
+        // Reset object cho form thêm mới
+        HandoverData.NewTonDongItem = new GiaoCaItem { MucDo = "Gấp" };
+        Snackbar.Add("Đã thêm công việc tồn đọng mới.", Severity.Info);
+    }
+
+    // --- HÀNH ĐỘNG LUÂN CHUYỂN CA ---
+    private async Task ReceiveShift()
+    {
+        _processing = true;
+        _currentAction = "Receive";
+        StateHasChanged();
+
+        await Task.Delay(1500);
+
+        _processing = false;
+        _currentAction = string.Empty;
+        Snackbar.Add($"Đã **TIẾP NHẬN** thành công Biên bản Giao ca từ {HandoverData.CaGiao}.", Severity.Success);
+    }
+
+    private async Task SubmitHandover()
+    {
+        _processing = true;
+        _currentAction = "Submit";
+        StateHasChanged();
+
+        if (HandoverData.NguoiNhanCa == null)
+        {
+            Snackbar.Add("Vui lòng chọn Trưởng ca tiếp nhận cho ca sau.", Severity.Error);
+            _processing = false;
+            _currentAction = string.Empty;
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(HandoverData.NoiDungGiaoCaChung) && HandoverData.ViecTonDong.Count == 0 && HandoverData.ViecDaLam.Count == 0)
+        {
+            Snackbar.Add("Vui lòng nhập Nội dung giao ca chung hoặc ghi nhận ít nhất một công việc đã làm/tồn đọng để giao ca.", Severity.Error);
+            _processing = false;
+            _currentAction = string.Empty;
+            return;
+        }
+
+        await Task.Delay(1500);
+
+        _processing = false;
+        _currentAction = string.Empty;
+        Snackbar.Add($"Đã **GIAO CA** thành công cho Trưởng ca {HandoverData.NguoiNhanCa.HoTen} ({HandoverData.NguoiNhanCa.CaMacDinh}).", Severity.Success);
+    }
+}

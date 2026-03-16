@@ -1,0 +1,95 @@
+﻿
+@using SoGiaoCa.Application.DTOs.NhaAnCa
+@using SoGiaoCa.Application.DTOs.ViTriCongTac
+@using SoGiaoCa.Application.DTOs.ViTriCongTac_NhaAnCa
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@inject IViTriCongTacNhaAnCaAppService AppService
+@inject IViTriCongTacService ViTriService
+@inject INhaAnCaService NhaAnService
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <DialogContent>
+        <EditForm Model="@Model" id="vt-na-form" OnValidSubmit="HandleSubmit">
+            <DataAnnotationsValidator />
+            <MudGrid>
+                <MudItem xs="12">
+                    <MudSelect T="int?" Label="Vị trí công tác" @bind-Value="Model.ViTriCongTacId"
+                               For="@(() => Model.ViTriCongTacId)" AnchorOrigin="Origin.BottomCenter" Required="true">
+                        @foreach (var item in _listViTri)
+                        {
+                            <MudSelectItem T="int?" Value="@item.Id">@item.TenViTri</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudSelect T="int?" Label="Nhà ăn chỉ định" @bind-Value="Model.NhaAnCaId"
+                               For="@(() => Model.NhaAnCaId)" AnchorOrigin="Origin.BottomCenter" Required="true">
+                        @foreach (var item in _listNhaAn)
+                        {
+                            <MudSelectItem T="int?" Value="@item.Id">@item.Ten</MudSelectItem>
+                        }
+                    </MudSelect>
+                </MudItem>
+
+
+                <MudItem xs="12">
+                    <MudText Typo="Typo.subtitle2" Class="mb-2">Chế độ ăn ca mặc định cho vị trí:</MudText>
+                    <MudRadioGroup @bind-Value="Model.LoaiHinh" T="byte">
+                        <MudGrid>
+                            <MudItem xs="12" sm="4">
+                                <MudRadio Value="(byte)1" Color="Color.Success">Đến nhà ăn</MudRadio>
+                            </MudItem>
+                            <MudItem xs="12" sm="4">
+                                <MudRadio Value="(byte)2" Color="Color.Warning">Ăn tại chỗ (Suất hộp)</MudRadio>
+                            </MudItem>
+                            <MudItem xs="12" sm="4">
+                                <MudRadio Value="(byte)3" Color="Color.Error">Không ăn </MudRadio>
+                            </MudItem>
+                        </MudGrid>
+                    </MudRadioGroup>
+                </MudItem>
+
+            </MudGrid>
+        </EditForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Hủy bỏ</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" ButtonType="ButtonType.Submit" Form="vt-na-form">Lưu cấu hình</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public ViTriCongTacNhaAnCaFormModel Model { get; set; } = new();
+    [Parameter] public int UserId { get; set; }
+    [Parameter] public EventCallback OnSaveSuccess { get; set; }
+
+    private List<ViTriCongTacViewModel> _listViTri = new();
+    private List<NhaAnCaViewModel> _listNhaAn = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Load các danh mục phục vụ chọn lựa
+        _listViTri = await ViTriService.GetActiveAsync();
+        _listNhaAn = await NhaAnService.GetListAsync();
+    }
+
+    private async Task HandleSubmit()
+    {
+        var success = await AppService.SaveAsync(Model, UserId);
+        if (success)
+        {
+            Snackbar.Add("Lưu cấu hình thành công", Severity.Success);
+            if (OnSaveSuccess.HasDelegate) await OnSaveSuccess.InvokeAsync();
+            MudDialog.Close();
+        }
+        else
+        {
+            Snackbar.Add("Lỗi: Không thể lưu cấu hình", Severity.Error);
+        }
+    }
+
+    void Cancel() => MudDialog.Cancel();
+}

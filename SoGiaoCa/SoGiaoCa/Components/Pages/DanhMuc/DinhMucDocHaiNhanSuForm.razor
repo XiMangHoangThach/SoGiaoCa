@@ -1,0 +1,72 @@
+﻿@using SoGiaoCa.Application.DTOs.ChucDanhToChucCaNhanCache
+@using SoGiaoCa.Application.DTOs.DinhMucDocHaiNhaSu
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6"><MudIcon Icon="@Icons.Material.Filled.PersonSearch" Class="mr-2" /> Thiết lập định mức nhân sự</MudText>
+    </TitleContent>
+    <DialogContent>
+        <EditForm Model="@Model">
+            <DataAnnotationsValidator />
+            <MudGrid Spacing="2">
+                <MudItem xs="12">
+                    <MudAutocomplete T="OrganizationTitlePerson"
+                                     Label="Tìm nhân sự (Tên, Đơn vị, Chức danh)"
+                                     @bind-Value="_selectedPerson"
+                                     SearchFunc="@SearchInCache"
+                                     ToStringFunc="@(p => p == null ? null : $"{p.FullName} - {p.TitleName} ({p.OrganizationName})")"
+                                     Variant="Variant.Outlined" Margin="Margin.Dense"
+                                     Required="true" Dense="true" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudNumericField Label="Mức hưởng độc hại" @bind-Value="Model.MucHuongDocHai"
+                                     Variant="Variant.Outlined" Margin="Margin.Dense" Min="0" />
+                </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudNumericField Label="Đơn giá định mức" @bind-Value="Model.DonGia"
+                                     Variant="Variant.Outlined" Margin="Margin.Dense" AdornmentText="đ" />
+                </MudItem>
+            </MudGrid>
+        </EditForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Hủy</MudButton>
+        <MudButton Color="Color.Primary" OnClick="Submit" Variant="Variant.Filled">Xác nhận lưu</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; }
+    [Parameter] public DinhMucDocHaiNhanSuDto Model { get; set; } = new();
+
+    // MasterCache được tiêm vào từ Manager
+    [Parameter] public IMasterDataCache MasterCache { get; set; }
+
+    private OrganizationTitlePerson? _selectedPerson;
+
+    protected override void OnInitialized()
+    {
+        // Khi sửa, tìm lại đối tượng nhân sự từ Cache dựa trên PersonId
+        if (Model.CaNhanId > 0)
+            _selectedPerson = MasterCache.GetPersonFromCache(Model.CaNhanId.Value);
+    }
+
+    private async Task<IEnumerable<OrganizationTitlePerson>> SearchInCache(string value, CancellationToken ct)
+    {
+        // Sử dụng hàm SearchPeople đã có sẵn trong MasterDataCache của bạn
+        return MasterCache.SearchPeople(value, 30);
+    }
+
+    private void Submit()
+    {
+        if (_selectedPerson == null) return;
+
+        Model.CaNhanId = _selectedPerson.PersonId;
+        // Gán tạm tên để hiển thị ra bảng ngay sau khi đóng Dialog
+        Model.TenNhanSu = _selectedPerson.FullName;
+
+        MudDialog.Close(DialogResult.Ok(Model));
+    }
+    private void Cancel() => MudDialog.Cancel();
+}

@@ -1,0 +1,59 @@
+﻿@using SoGiaoCa.Application.DTOs.VaiTro
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+
+@inject IVaiTroService VaiTroService
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6">
+            <MudIcon Icon="@Icons.Material.Filled.SettingsAccessibility" Class="mr-3" />
+            @(Model.Id == 0 ? "Thêm Vai Trò Mới" : $"Sửa Vai Trò: {Model.TenVaiTro}")
+        </MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form" @bind-IsValid="@_success">
+            <MudTextField Label="Mã Vai Trò" @bind-Value="Model.MaVaiTro" Required="true" Variant="Variant.Outlined" Class="mt-4" />
+            <MudTextField Label="Tên Vai Trò" @bind-Value="Model.TenVaiTro" Required="true" Variant="Variant.Outlined" Class="mt-4" />
+            <MudTextField Label="Mô tả" @bind-Value="Model.Description" Lines="3" Variant="Variant.Outlined" Class="mt-4" />
+            <MudCheckBox T="bool" Checked="@(Model.IsActive)" CheckedChanged="@((bool val) => Model.IsActive = val)" Label="Đang hoạt động" Color="Color.Primary" />
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="Cancel">Hủy bỏ</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="Submit" Disabled="@(_isBusy)">Lưu dữ liệu</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public VaiTroFormModel Model { get; set; } = new();
+    [Parameter] public int UserId { get; set; }
+    [Parameter] public string? Gid { get; set; }
+    [Parameter] public EventCallback OnSaveSuccess { get; set; }
+
+    private MudForm _form = default!;
+    private bool _success;
+    private bool _isBusy = false;
+
+    private async Task Submit()
+    {
+        await _form.Validate();
+        if (!_success) return;
+
+        _isBusy = true;
+        try
+        {
+            Model.UserId = UserId;
+            if (Guid.TryParse(Gid, out Guid gid)) Model.SessionId = gid;
+            await VaiTroService.SaveAsync(Model);
+            Snackbar.Add("Lưu thành công", Severity.Success);
+            await OnSaveSuccess.InvokeAsync();
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex) { Snackbar.Add(ex.Message, Severity.Error); }
+        finally { _isBusy = false; }
+    }
+    private void Cancel() => MudDialog.Cancel();
+}

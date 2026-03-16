@@ -1,0 +1,321 @@
+﻿@page "/luu1"
+@using System.Collections.Generic
+@using HoangThach.AccountShared.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@using MudBlazor.Utilities
+@using MudBlazor
+@using System.Security.Claims
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+
+@* Inject Snackbar để thông báo trạng thái *@
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-4 px-4">
+    <MudCard Elevation="8" Class="pa-4">
+        <MudCardHeader>
+            <CardHeaderContent>
+                <MudText Typo="Typo.h5" Color="Color.Primary">
+                    <MudIcon Icon="@Icons.Material.Filled.AssignmentTurnedIn" Class="mr-2" />
+                    TIẾP NHẬN BÀN GIAO CA TRƯỚC
+                </MudText>
+                <MudText Typo="Typo.subtitle2" Class="mud-text-secondary mt-1">
+                    **@NhanCaModel.TenViTri** | Ca Nhận: **@NhanCaModel.TenCaNhan**
+                </MudText>
+                <MudDivider Class="my-3" />
+            </CardHeaderContent>
+        </MudCardHeader>
+
+        <MudCardContent>
+            @if (IsHandoverAvailable)
+            {
+                <MudAlert Severity="Severity.Info" Class="mb-4">
+                    Bàn giao từ Ca: **@GiaoCaData.TenCaGiao** - Trưởng ca: **@GiaoCaData.TenNguoiGiao** đang chờ bạn xác nhận.
+                </MudAlert>
+
+                @* BÁO CÁO HOẠT ĐỘNG (THAY THẾ TEXTAREA BẰNG LIST CÔNG VIỆC CÓ TRẠNG THÁI) *@
+                <MudText Typo="Typo.h6" Class="mt-4 mb-2 d-flex align-center">
+                    <MudIcon Icon="@Icons.Material.Filled.DoneAll" Color="Color.Success" Class="mr-2" />
+                    1. Hoạt động & Báo cáo Ca trước (@GiaoCaData.HoatDongTrongCa.Count công việc)
+                </MudText>
+
+                @if (GiaoCaData.HoatDongTrongCa.Any())
+                {
+                    <MudList T="string" Clickable="false" DisableGutters="true" Class="rounded-lg mud-background-tertiary pa-2">
+                        @foreach (var item in GiaoCaData.HoatDongTrongCa)
+                        {
+                            <MudListItem T="string" Class="py-3 px-2">
+                                <MudGrid Spacing="1" AlignItems="AlignItems.Center">
+                                    <MudItem xs="12" sm="8" md="9">
+                                        <MudText Typo="Typo.body2">@item.NoiDungHoatDong</MudText>
+                                    </MudItem>
+                                    <MudItem xs="12" sm="4" md="3">
+                                        <div class="d-flex align-center justify-end">
+                                            <MudProgressLinear Value="@item.TyLeHoanThanh" Color="@GetActivityColor(item.TyLeHoanThanh)" Style="width: 100px;" Class="mr-3" />
+                                            <MudText Typo="Typo.subtitle2" Color="@GetActivityColor(item.TyLeHoanThanh)" Class="font-weight-bold">@item.TyLeHoanThanh%</MudText>
+                                        </div>
+                                    </MudItem>
+                                </MudGrid>
+                                <MudDivider Class="my-2" />
+                            </MudListItem>
+                        }
+                    </MudList>
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Info">Ca trước không ghi nhận hoạt động nào.</MudAlert>
+                }
+
+                @* VẤN ĐỀ TỒN ĐỌNG (READ-ONLY) *@
+                <MudText Typo="Typo.h6" Class="mt-6 mb-2 d-flex align-center">
+                    <MudIcon Icon="@Icons.Material.Filled.Warning" Color="Color.Error" Class="mr-2" />
+                    2. Vấn đề Tồn đọng (@GiaoCaData.VanDeTonDong.Count vấn đề)
+                </MudText>
+
+                @if (GiaoCaData.VanDeTonDong.Any())
+                {
+                    <MudList T="string" Clickable="false" DisableGutters="true">
+                        @foreach (var item in GiaoCaData.VanDeTonDong)
+                        {
+                            <MudListItem T="string" Class="py-3 px-2 rounded-lg" Style="@($"border-left: 5px solid {GetSeverityCssColor(item.MucDoQuanTrong)};")">
+                                <MudGrid Spacing="1">
+                                    @* Thêm Spacing="1" để giảm khoảng cách giữa các cột *@
+                                    <MudItem xs="12" sm="2" md="2">
+                                        <MudChip Color="@GetSeverityColor(item.MucDoQuanTrong)" Size="Size.Small" Class="font-weight-bold">
+                                            @item.MucDoQuanTrong
+                                        </MudChip>
+                                    </MudItem>
+                                    <MudItem xs="12" sm="10" md="10">
+                                        <MudText Typo="Typo.subtitle2" Class="font-weight-bold">@item.TieuDe</MudText>
+                                        <MudText Typo="Typo.body2" Class="mud-text-secondary">@item.MoTaChiTiet</MudText>
+                                    </MudItem>
+                                </MudGrid>
+                            </MudListItem>
+                        }
+                    </MudList>
+                }
+                else
+                {
+                    <MudAlert Severity="Severity.Success">Không có vấn đề tồn đọng nào được ghi nhận.</MudAlert>
+                }
+
+                @* KHU VỰC HÀNH ĐỘNG CHÍNH *@
+                <MudDivider Class="my-6" />
+
+                @if (IsAccepted)
+                {
+                    <MudAlert Severity="Severity.Success" Class="text-center font-weight-bold" Outlined="true">
+                        <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Class="mr-2" />
+                        BẠN ĐÃ ĐỒNG Ý NHẬN CA VÀ TIẾP QUẢN THÀNH CÔNG.
+                    </MudAlert>
+                }
+                else
+                {
+                    <div class="d-flex justify-content-between align-start flex-column flex-sm-row">
+                        @* Thêm flex-column flex-sm-row để đảm bảo nút ở trên điện thoại xếp chồng lên nhau *@
+                        @if (IsRejecting)
+                        {
+                            <MudTextField @bind-Value="LyDoTraLaiInput" Label="Lý do Trả lại (Bắt buộc)" Lines="2"
+                                          Required="true" RequiredError="Vui lòng nhập lý do trả lại." Class="mr-sm-4 mb-4 flex-grow-1"
+                                          Variant="Variant.Outlined" />
+                            <div class="d-flex flex-row flex-sm-column justify-center">
+                                <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick="SubmitReject" Class="mb-sm-2 mr-2 mr-sm-0" Disabled="@string.IsNullOrWhiteSpace(LyDoTraLaiInput)">Gửi Trả Lại</MudButton>
+                                <MudButton Variant="Variant.Outlined" Color="Color.Default" OnClick="() => IsRejecting = false">Hủy</MudButton>
+                            </div>
+                        }
+                        else
+                        {
+                            <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="() => IsRejecting = true"
+                                       Size="Size.Large" Class="mr-sm-4 mb-4 mb-sm-0 flex-grow-1">
+                                @* Thêm flex-grow-1 để nút giãn ra trên PC *@
+                                <MudIcon Icon="@Icons.Material.Filled.Close" Class="mr-1" />
+                                TRẢ LẠI (Yêu cầu Sửa)
+                            </MudButton>
+
+                            <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick="AcceptHandover"
+                                       Size="Size.Large" Class="flex-grow-1">
+                                @* Thêm flex-grow-1 để nút giãn ra trên PC *@
+                                <MudIcon Icon="@Icons.Material.Filled.Done" Class="mr-1" />
+                                ĐỒNG Ý NHẬN CA
+                            </MudButton>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                <MudText Typo="Typo.body1" Class="text-center py-8 mud-text-secondary">
+                    <MudIcon Icon="@Icons.Material.Filled.Info" Class="mb-2" Size="Size.Large" />
+                    <br />
+                    Hiện tại không có dữ liệu giao ca nào đang chờ nhận từ ca trước.
+                </MudText>
+            }
+        </MudCardContent>
+    </MudCard>
+</MudContainer>
+
+@code {
+    // --- STATE ---
+
+    [Inject] private IMasterDataCache MasterCache { get; set; }
+    private bool IsAccepted { get; set; } = false;
+    private bool IsRejecting { get; set; } = false;
+    private string LyDoTraLaiInput { get; set; } = string.Empty;
+    private GiaoCaViewModel GiaoCaData = new GiaoCaViewModel();
+    private NhanCaViewModel NhanCaModel = new NhanCaViewModel();
+    private bool IsHandoverAvailable = false;
+
+
+  
+    [Inject] private IAuthService AuthService { get; set; }
+    [CascadingParameter]
+    private Task<AuthenticationState>? authenticationState { get; set; }
+    [Inject] private AuthenticationService authenticationService { get; set; }
+
+    [Inject] private NavigationManager NavigationManager { get; set; }
+    private bool isAuthenticated = false;
+
+
+
+    public string? UserId = "";
+    public string? Gid = "";
+    private string? authMessage;
+    private string? UserName;
+    // --- VIEW MODELS (TINH GỌN) ---
+    public static class NhanCaForm { }
+
+    // MỚI: Dùng để thay thế NoiDungHoatDong string
+    public class HoatDongTrongCaViewModel
+    {
+        public string NoiDungHoatDong { get; set; } = string.Empty;
+        public int TyLeHoanThanh { get; set; } = 0; // Tỉ lệ hoàn thành (%)
+    }
+
+    public class VanDeTonDongViewModel
+    {
+        public string TieuDe { get; set; } = string.Empty;
+        public string MoTaChiTiet { get; set; } = string.Empty;
+        public string MucDoQuanTrong { get; set; } = "Normal"; // High, Normal, Low
+    }
+
+    public class GiaoCaViewModel
+    {
+        public string TenViTri { get; set; } = "Phân xưởng B (Line 3)";
+        public string TenCaGiao { get; set; } = "Ca 3 (22:00 - 06:00)";
+        public string TenNguoiGiao { get; set; } = "Nguyễn Văn A (Trưởng ca)";
+        // ĐÃ THAY THẾ: public string NoiDungHoatDong { get; set; } = "...";
+        public List<HoatDongTrongCaViewModel> HoatDongTrongCa { get; set; } = new List<HoatDongTrongCaViewModel>(); // MỚI
+        public List<VanDeTonDongViewModel> VanDeTonDong { get; set; } = new List<VanDeTonDongViewModel>();
+        public string TrangThaiGiaoCa { get; set; } = "ChoNhanCa"; // ChoNhanCa, DaNhanCa, YeuCauSua
+    }
+
+    public class NhanCaViewModel
+    {
+        public string TenViTri { get; set; } = "Phân xưởng B (Line 3)";
+        public string TenCaNhan { get; set; } = "Trần Văn B (Trưởng ca Ca 1)";
+    }
+
+    // --- LIFECYCLE & KHỞI TẠO DỮ LIỆU ---
+    protected override void OnInitialized()
+    {
+        IsHandoverAvailable = GiaoCaData.TrangThaiGiaoCa == "ChoNhanCa";
+
+        NhanCaModel.TenCaNhan = "Ca 1 (06:00 - 14:00)"; // Cập nhật tên ca nhận
+
+        // Dữ liệu mẫu cho Hoạt động
+        GiaoCaData.HoatDongTrongCa.Add(new HoatDongTrongCaViewModel { NoiDungHoatDong = "Hoàn thành sản xuất 800 sản phẩm theo kế hoạch", TyLeHoanThanh = 100 });
+        GiaoCaData.HoatDongTrongCa.Add(new HoatDongTrongCaViewModel { NoiDungHoatDong = "Bảo trì định kỳ máy số 5 (Dở dang)", TyLeHoanThanh = 40 });
+        GiaoCaData.HoatDongTrongCa.Add(new HoatDongTrongCaViewModel { NoiDungHoatDong = "Kiểm tra và vệ sinh khu vực làm việc", TyLeHoanThanh = 100 });
+        GiaoCaData.HoatDongTrongCa.Add(new HoatDongTrongCaViewModel { NoiDungHoatDong = "Sắp xếp nguyên vật liệu (Còn thiếu)", TyLeHoanThanh = 80 });
+
+        // Dữ liệu mẫu cho Vấn đề Tồn đọng
+        GiaoCaData.VanDeTonDong.Add(new VanDeTonDongViewModel { TieuDe = "Cần thay dầu máy số 7", MoTaChiTiet = "Hết dầu bôi trơn, đã báo kỹ thuật nhưng chưa xử lý.", MucDoQuanTrong = "High" });
+        GiaoCaData.VanDeTonDong.Add(new VanDeTonDongViewModel { TieuDe = "Kiểm tra lại hệ thống làm mát", MoTaChiTiet = "Nước làm mát bị rò rỉ nhẹ ở van số 3.", MucDoQuanTrong = "Normal" });
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Task.Delay(500);
+            var token = await AuthService.CheckTokenAndRefresh(NavigationManager.BaseUri);
+
+            if (!string.IsNullOrEmpty(token))
+            {
+
+                var authState = await authenticationState;
+                var user = authState.User;
+                await MasterCache.InitializeAsync(token);
+                StateHasChanged();
+
+
+               // UserName = user.FindFirst(c => c.Type == ClaimTypes.Name)?.Value;
+            }else
+            {
+                NavigationManager.NavigateTo("/Login");
+            }
+            // Dòng này chạy cho mọi user, nhưng chỉ user ĐẦU TIÊN mới thực sự gọi API
+            // Các user sau chỉ tốn vài miligiây để kiểm tra biến bool
+            await MasterCache.InitializeAsync(token);
+
+            // Sau đó mới load dữ liệu nghiệp vụ riêng của từng ca/vị trí
+         
+
+            StateHasChanged();
+
+        }
+
+    }
+
+    
+    // --- HÀM HỖ TRỢ ---
+
+    // Trả về đối tượng Color (dùng cho MudChip/Mức độ Quan trọng)
+    private Color GetSeverityColor(string level) => level switch
+    {
+        "High" => Color.Error,
+        "Normal" => Color.Warning,
+        "Low" => Color.Info,
+        _ => Color.Info,
+    };
+
+    // Trả về chuỗi CSS (Mã HEX hoặc tên biến CSS/Mức độ Quan trọng)
+    private string GetSeverityCssColor(string level) => level switch
+    {
+        "High" => "var(--mud-palette-error)",
+        "Normal" => "var(--mud-palette-warning)",
+        "Low" => "var(--mud-palette-info)",
+        _ => "var(--mud-palette-info)",
+    };
+
+    // Trả về đối tượng Color (dùng cho Progress Bar/Tỉ lệ Hoàn thành)
+    private Color GetActivityColor(int percentage)
+    {
+        if (percentage == 100) return Color.Success;
+        if (percentage >= 50) return Color.Warning;
+        return Color.Primary;
+    }
+
+
+    // --- LOGIC XỬ LÝ HÀNH ĐỘNG ---
+
+    private async Task AcceptHandover()
+    {
+        GiaoCaData.TrangThaiGiaoCa = "DaNhanCa";
+        IsAccepted = true;
+
+        Snackbar.Add($"Bạn đã đồng ý nhận bàn giao ca **{GiaoCaData.TenCaGiao}** thành công!", Severity.Success);
+        await Task.CompletedTask;
+    }
+
+    private async Task SubmitReject()
+    {
+        if (string.IsNullOrWhiteSpace(LyDoTraLaiInput)) return;
+
+        GiaoCaData.TrangThaiGiaoCa = "YeuCauSua";
+        IsRejecting = false;
+        IsHandoverAvailable = false;
+
+        Snackbar.Add($"Đã gửi yêu cầu sửa lại giao ca. Lý do: {LyDoTraLaiInput}", Severity.Error, config => { config.CloseAfterNavigation = false; });
+        await Task.CompletedTask;
+    }
+}

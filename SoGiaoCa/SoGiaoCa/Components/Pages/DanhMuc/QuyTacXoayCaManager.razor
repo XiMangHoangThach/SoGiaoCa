@@ -1,0 +1,171 @@
+﻿@page "/danh-muc/quy-tac-xoay-ca"
+
+@using MudBlazor
+@using SoGiaoCa.Application.DTOs.QuyTacXoayCa
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@using System.Security.Claims
+
+@inject IQuyTacXoayCaService Service
+@inject IDialogService DialogService
+@inject ISnackbar Snackbar
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="my-4">
+    <MudText Typo="Typo.h5" Class="mb-4">⚙️ Quản Lý Quy Tắc Xoay Ca</MudText>
+
+    <MudPaper Elevation="4" Class="pa-4">
+        <div class="d-flex justify-end mb-4">
+            <MudButton OnClick="(() => OpenFormDialog(null))"
+                       Color="Color.Primary"
+                       Variant="Variant.Filled"
+                       StartIcon="@Icons.Material.Filled.Add">
+                Thêm Quy Tắc Mới
+            </MudButton>
+            <MudButton OnClick="LoadData"
+                       Variant="Variant.Outlined"
+                       Color="Color.Info"
+                       StartIcon="@Icons.Material.Filled.Refresh"
+                       Class="ml-2">
+                Làm mới
+            </MudButton>
+        </div>
+
+        <MudDataGrid T="QuyTacXoayCaViewModel" Items="@_data"
+                     Dense="true" Hover="true" Bordered="true" Striped="true"
+                     Loading="@_isLoading" Height="500px" QuickFilter="@_quickFilter">
+            <ToolBarContent>
+                <MudSpacer />
+                <MudTextField @bind-Value="_searchString" Placeholder="Tìm mã hoặc tên quy tắc..."
+                              Adornment="Adornment.Start" Immediate="true"
+                              AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0" />
+            </ToolBarContent>
+            <Columns>
+                <PropertyColumn Property="x => x.MaQuyTac" Title="Mã Quy Tắc" />
+                <PropertyColumn Property="x => x.TenQuyTac" Title="Tên Quy Tắc" />
+                <PropertyColumn Property="x => x.SoNgayTrongChuKy" Title="Chu kỳ (Ngày)" />
+                <TemplateColumn Title="Trạng thái" Sortable="true">
+                    <CellTemplate>
+                        <MudChip T="string" Color="@(context.Item.IsActive? Color.Success: Color.Error)" Size="Size.Small">
+                            @(context.Item.IsActive ? "Hoạt động" : "Tạm dừng")
+                        </MudChip>
+                    </CellTemplate>
+                </TemplateColumn>
+                <TemplateColumn Title="Thao tác" CellClass="d-flex justify-end">
+                    <CellTemplate>
+                        <MudIconButton Size="@Size.Small" Icon="@Icons.Material.Filled.Edit" Color="Color.Info"
+                                       OnClick="@(() => OpenFormDialog(context.Item.Id))" />
+                        <MudIconButton Size="@Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
+                                       OnClick="@(() => ConfirmDelete(context.Item.Id, context.Item.TenQuyTac))" />
+                    </CellTemplate>
+                </TemplateColumn>
+            </Columns>
+            <PagerContent>
+                <MudDataGridPager T="QuyTacXoayCaViewModel" />
+            </PagerContent>
+        </MudDataGrid>
+    </MudPaper>
+</MudContainer>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState> AuthState { get; set; } = default!;
+
+    private List<QuyTacXoayCaViewModel> _data = new();
+    private bool _isLoading = true;
+    private string _searchString = "";
+    private int _userId;
+    private string _gid = "";
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var authState = await AuthState;
+            var user = authState.User;
+            if (user.Identity?.IsAuthenticated == true)
+            {
+                _userId = int.Parse(user.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "0");
+                _gid = user.FindFirst("Gid")?.Value ?? "";
+
+                await LoadData();
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task LoadData()
+    {
+        _isLoading = true;
+        try
+        {
+            _data = await Service.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi tải dữ liệu: {ex.Message}", Severity.Error);
+        }
+        finally
+        {
+            _isLoading = false;
+        }
+    }
+
+    private Func<QuyTacXoayCaViewModel, bool> _quickFilter => x =>
+    {
+        if (string.IsNullOrWhiteSpace(_searchString)) return true;
+        if (x.MaQuyTac.Contains(_searchString, StringComparison.OrdinalIgnoreCase)) return true;
+        if (x.TenQuyTac.Contains(_searchString, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    };
+
+    private async Task OpenFormDialog(int? id)
+    {
+        QuyTacXoayCaFormModel formModel;
+        string title;
+
+        if (id.HasValue)
+        {
+            formModel = await Service.GetByIdForEditAsync(id.Value) ?? new QuyTacXoayCaFormModel();
+            title = $"Sửa Quy Tắc: {formModel.TenQuyTac}";
+        }
+        else
+        {
+            formModel = new QuyTacXoayCaFormModel { IsActive = true, SoNgayTrongChuKy = 7 };
+            title = "Thêm Quy Tắc Mới";
+        }
+
+        var parameters = new DialogParameters<QuyTacXoayCaForm>
+        {
+            { nameof(QuyTacXoayCaForm.Model), formModel },
+            { nameof(QuyTacXoayCaForm.UserId), _userId },
+            { nameof(QuyTacXoayCaForm.Gid), _gid },
+            { nameof(QuyTacXoayCaForm.OnSaveSuccess), EventCallback.Factory.Create(this, LoadData) }
+        };
+
+        var options = new DialogOptions { CloseButton = true, MaxWidth = MaxWidth.Medium, FullWidth = true };
+        await DialogService.ShowAsync<QuyTacXoayCaForm>(title, parameters, options);
+    }
+
+    private async Task ConfirmDelete(int id, string tenQuyTac)
+    {
+        bool? result = await DialogService.ShowMessageBox(
+            "Xác nhận Xóa",
+            $"Bạn có chắc chắn muốn xóa Quy tắc **{tenQuyTac}**? Thao tác này sẽ xóa mềm.",
+            yesText: "Xóa", cancelText: "Hủy"
+        );
+
+        if (result == true)
+        {
+            try
+            {
+                await Service.SoftDeleteAsync(id, _userId);
+                Snackbar.Add($"Đã xóa Quy tắc {tenQuyTac} thành công.", Severity.Success);
+                await LoadData();
+            }
+            catch (Exception ex)
+            {
+                Snackbar.Add($"Lỗi: {ex.Message}", Severity.Error);
+            }
+        }
+    }
+}

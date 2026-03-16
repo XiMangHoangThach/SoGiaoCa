@@ -1,0 +1,366 @@
+﻿@page "/dang-ky-doc-hai"
+@using SoGiaoCa.Application.DTOs.DangKyDocHai
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using SoGiaoCa.Components.Pages.Base
+@using SoGiaoCa.Application.DTOs.ViTriCongTac
+@inherits SgcManagerBase
+@inject ILinhDocHaiService LinhDocHaiService
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-2 pb-15 px-2">
+    @* THANH TRẠNG THÁI: Hiển thị thông số tổng hợp *@
+    <MudPaper Class="pa-3 mb-2 sticky-nav" Elevation="4">
+        <MudGrid Spacing="1" align-center>
+            <MudItem xs="12" sm="4">
+                <MudSelect T="int?" Label="Vị trí công tác (Theo ưu tiên)"
+                           Value="@_dataDto.SelectedViTriId"
+                           ValueChanged="OnViTriChanged"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" Dense="true">
+                    @foreach (var vt in _dataDto.DanhSachViTri)
+                    {
+                        <MudSelectItem T="int?" Value="@vt.Id">@vt.TenViTri (Ưu tiên: @vt.DoUuTien)</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudItem>
+            <MudItem xs="12" sm="8" Class="d-flex align-center justify-md-end flex-wrap gap-1">
+                <div class="stat-box quota">
+                    <span class="stat-label">Tổng Quỹ</span>
+                    <span class="stat-value">@_dataDto.TongQuyDinhMucNhom.ToString("N0")</span>
+                </div>
+                <div class="stat-box used">
+                    <span class="stat-label">Đã Lấy</span>
+                    <span class="stat-value">@_dataDto.TongTienDangKyNhom.ToString("N0")</span>
+                </div>
+                <div class="stat-box @(_dataDto.IsHopLe ? "remain" : "over")">
+                    <span class="stat-label">Tiền Còn Lại</span>
+                    <span class="stat-value">@((_dataDto.TongQuyDinhMucNhom - _dataDto.TongTienDangKyNhom).ToString("N0"))</span>
+                </div>
+                <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="OnSave"
+                           Disabled="@(!_dataDto.IsHopLe || _isLoading || !_dataDto.Rows.Any())"
+                           Size="Size.Medium" StartIcon="@Icons.Material.Filled.Save" Class="ml-1">
+                    Lưu Phiếu
+                </MudButton>
+            </MudItem>
+        </MudGrid>
+    </MudPaper>
+
+    @if (_isLoading)
+    {
+        <MudProgressLinear Color="Color.Primary" Indeterminate="true" />
+    }
+    else if (!_dataDto.Rows.Any())
+    {
+        <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mt-4">
+            Không có nhân sự khả dụng tại vị trí này hoặc đã đăng ký hết.
+        </MudAlert>
+    }
+    else
+    {
+        <div class="matrix-wrapper shadow-sm">
+            <table class="matrix-table">
+                <thead>
+                    <tr>
+                        <th class="col-name-sticky">Nhân viên</th>
+                        <th class="col-dm">Đ.Mức</th>
+                        @foreach (var vt in _vatTuCols)
+                        {
+                            <th class="col-vt">@vt.TenVatTu<br /><small>@vt.DonGiaSnapshot.ToString("N0")</small></th>
+                        }
+                        <th class="col-sum-sticky">Thực lĩnh</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in _dataDto.Rows)
+                    {
+                        <tr>
+                            <td class="col-name-sticky">
+                                <span class="name-text">@row.FullName</span>
+                                <span class="title-text">@row.TitleName</span>
+                            </td>
+                            <td class="col-dm text-right">@((row.TongTienDinhMuc / 1000).ToString("N0"))k</td>
+                            @foreach (var vtCol in _vatTuCols)
+                            {
+                                <td class="col-vt">
+                                    <input type="number" step="1" class="cell-input"
+                                           value="@GetSoLuong(row, vtCol.VatTuId)"
+                                           @onchange="@(e => UpdateSoLuong(row, vtCol.VatTuId, e.Value))" />
+                                </td>
+                            }
+                            <td class="col-sum-sticky text-right">
+                                <span class="@(row.TongTienDangKyThucTe > row.TongTienDinhMuc ? "c-red" : "c-green")">
+                                    <b>@((row.TongTienDangKyThucTe / 1000).ToString("N0"))k</b>
+                                </span>
+                                <br /> @* Xuống dòng để nhìn rõ hơn trên Mobile *@
+                                <span class="individual-remain">
+                                    <i>(@((row.TienConLaiCaNhan / 1000).ToString("N0"))k)</i>
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-2 px-2">
+            <MudText Typo="Typo.caption" Color="Color.Default">
+                * Ghi chú: Có thể lĩnh vượt định mức cá nhân nếu "Tiền Còn Lại" của nhóm >= 0.
+            </MudText>
+        </div>
+    }
+</MudContainer>
+
+<style>
+
+    .individual-remain {
+        font-size: 0.65rem;
+        color: #757575; /* Màu xám nhẹ */
+        display: block; /* Đẩy xuống dưới số thực lĩnh */
+        margin-top: -4px;
+    }
+
+    /* Đảm bảo cột Thực lĩnh đủ rộng để chứa cả 2 con số */
+    .col-sum-sticky {
+        width: 85px !important;
+        min-width: 85px !important;
+    }
+    /* Thanh điều hướng cố định phía trên */
+    .sticky-nav {
+        position: sticky;
+        top: 64px;
+        z-index: 100;
+        border-bottom: 2px solid #594ae2;
+        background: rgba(255,255,255,0.98);
+    }
+
+    /* Các ô thống kê màu sắc (Yêu cầu cũ) */
+    .stat-box {
+        padding: 4px 10px;
+        border-radius: 6px;
+        display: flex;
+        flex-direction: column;
+        min-width: 90px;
+        text-align: right;
+        border: 1px solid #ddd;
+    }
+
+    .stat-label {
+        font-size: 0.65rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        color: #666;
+    }
+
+    .stat-value {
+        font-size: 1rem;
+        font-weight: 800;
+    }
+
+    .quota {
+        background-color: #e3f2fd;
+        color: #1565c0;
+        border-color: #bbdefb;
+    }
+
+    .used {
+        background-color: #fff3e0;
+        color: #e65100;
+        border-color: #ffe0b2;
+    }
+
+    .remain {
+        background-color: #e8f5e9;
+        color: #2e7d32;
+        border-color: #c8e6c9;
+    }
+
+    .over {
+        background-color: #ffebee;
+        color: #c62828;
+        border-color: #ffcdd2;
+        animation: blink 1.2s infinite;
+    }
+
+    /* Bảng ma trận tối ưu Mobile */
+    .matrix-wrapper {
+        overflow-x: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        background: #fff;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .matrix-table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+
+        .matrix-table th, .matrix-table td {
+            padding: 8px 4px;
+            border: 1px solid #eee;
+        }
+
+        .matrix-table th {
+            background-color: #f8f9fa;
+            font-size: 0.7rem;
+            color: #333;
+            text-align: center;
+        }
+
+    /* Ép độ rộng các cột cố định để nhường chỗ cho cột hàng hóa */
+    .col-name-sticky {
+        position: sticky;
+        left: 0;
+        z-index: 10;
+        background: #fff !important;
+        width: 85px !important;
+        min-width: 85px;
+        max-width: 85px;
+        border-right: 2px solid #ddd !important;
+        line-height: 1.1;
+        word-break: break-word;
+    }
+
+    .col-sum-sticky {
+        position: sticky;
+        right: 0;
+        z-index: 10;
+        background: #fafafa !important;
+        width: 70px !important;
+        min-width: 70px;
+        border-left: 2px solid #ddd !important;
+    }
+
+    .col-dm {
+        width: 55px;
+        min-width: 55px;
+        font-size: 0.7rem;
+    }
+
+    .col-vt {
+        width: 85px;
+        min-width: 85px;
+        text-align: center;
+        background-color: #fffef2;
+    }
+
+    /* Hiển thị Text */
+    .name-text {
+        font-weight: bold;
+        font-size: 0.75rem;
+        display: block;
+    }
+
+    .title-text {
+        font-size: 0.6rem;
+        color: #888;
+        display: block;
+    }
+
+    /* Input tối ưu Mobile */
+    .cell-input {
+        width: 95%;
+        height: 35px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+        .cell-input:focus {
+            border-color: #594ae2;
+            outline: none;
+            background: #f0f4ff;
+        }
+
+    .text-right {
+        text-align: right;
+    }
+
+    .c-red {
+        color: #d32f2f;
+    }
+
+    .c-green {
+        color: #2e7d32;
+    }
+
+    @@keyframes blink {
+        50% {
+            opacity: 0.4;
+        }
+    }
+</style>
+
+@code {
+    private DangKyLinhDocHaiDto _dataDto = new();
+    private List<VatTuLinhChiTietDto> _vatTuCols = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    protected override async Task LoadData()
+    {
+        _isLoading = true;
+        // Gửi 0 để Service tự tìm vị trí DoUuTien bé nhất nếu chưa chọn
+        int targetId = _dataDto.SelectedViTriId ?? 0;
+
+        _dataDto = await LinhDocHaiService.GetFormDangKyAsync(
+            targetId,
+            DateTime.Now.Month,
+            DateTime.Now.Year,
+            _cts.Token);
+
+        if (_dataDto.Rows.Any())
+        {
+            _vatTuCols = _dataDto.Rows.First().VatTuChiTiets;
+        }
+        _isLoading = false;
+        StateHasChanged();
+    }
+
+    private async Task OnViTriChanged(int? newId)
+    {
+        if (newId.HasValue && newId != _dataDto.SelectedViTriId)
+        {
+            _dataDto.SelectedViTriId = newId;
+            await LoadData();
+        }
+    }
+
+    private decimal GetSoLuong(NhanSuLinhDocHaiDto row, int vtId) =>
+        row.VatTuChiTiets.FirstOrDefault(v => v.VatTuId == vtId)?.SoLuong ?? 0;
+
+    private void UpdateSoLuong(NhanSuLinhDocHaiDto row, int vtId, object val)
+    {
+        if (decimal.TryParse(val?.ToString(), out decimal num))
+        {
+            var vt = row.VatTuChiTiets.FirstOrDefault(v => v.VatTuId == vtId);
+            if (vt != null)
+            {
+                vt.SoLuong = num >= 0 ? num : 0;
+                // UI tự động cập nhật Tiền còn lại thông qua tính toán trong DTO
+                StateHasChanged();
+            }
+        }
+    }
+
+    private async Task OnSave()
+    {
+        // Gid và UserId kế thừa từ SgcManagerBase
+        var res = await LinhDocHaiService.SaveDangKyAsync(_dataDto, UserId, Gid ?? "", _cts.Token);
+
+        if (res.Success)
+        {
+            Snackbar.Add(res.Message, Severity.Success);
+            // Sau khi lưu xong, load lại để đảm bảo dữ liệu hiển thị (nhờ cột ViTriLinhId) là chính xác nhất
+            await LoadData();
+        }
+        else
+        {
+            Snackbar.Add(res.Message, Severity.Error);
+        }
+    }
+}

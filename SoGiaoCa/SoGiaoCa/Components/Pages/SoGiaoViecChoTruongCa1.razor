@@ -1,0 +1,914 @@
+﻿@page "/quan-ly-giao-viec-ca-truc1"
+@using MudBlazor
+@using System.Text.RegularExpressions
+@using System.Linq
+@using System.Collections.Generic
+
+@inject ISnackbar Snackbar
+
+<style>
+    /* CSS Styling */
+    @@media (max-width: 599px) {
+        .job-assignment-content .mud-text-subtitle2 {
+            display: none;
+        }
+    }
+
+    .attendance-card {
+        border-radius: 6px !important;
+        overflow: hidden;
+    }
+
+    .suggestion-area {
+        margin-top: 4px;
+        margin-bottom: 8px;
+        background-color: var(--mud-palette-surface);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        border-radius: 4px;
+        width: 100%;
+    }
+    /* Thêm style để MudTabs bao phủ toàn bộ chiều rộng thẻ */
+    .full-width-tabs .mud-tabs-panels {
+        padding: 0;
+    }
+</style>
+
+<MudGrid Class="pa-4">
+    <MudItem xs="12" sm="12" md="10" Class="mx-auto">
+        <MudCard Elevation="8">
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h5" Class="d-flex align-center">
+                        <MudIcon Icon="@Icons.Material.Filled.AssignmentTurnedIn" Color="@Color.Primary" Class="mr-2" />
+                        QUẢN LÝ CA TRỰC: @TenCaHienTai (@DateTime.Today.ToString("dd/MM/yyyy"))
+                    </MudText>
+                    <MudText Typo="Typo.subtitle2" Color="@Color.Secondary">Quy trình 2 bước: Chấm công & Giao việc</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+
+            <MudCardContent Class="full-width-tabs">
+                
+                <MudTabs Elevation="2" Rounded="true" PanelClass="pa-4" @bind-ActivePanelIndex="ActivePanelIndex">
+                    
+                    @* ========================================================= *@
+                    @* TAB 1: CHẤM CÔNG & ĂN CA * @
+                    @* ========================================================= *@
+                    <MudTabPanel Text="1. Chấm công & Ăn ca" Icon="@Icons.Material.Filled.AccessTimeFilled">
+                        
+                        <MudText Typo="Typo.subtitle1" Class="mb-3">Thêm Nhân sự Thay ca</MudText>
+                        
+                        <MudSelect T="NhanSuViewModel" Label="Chọn Nhân sự đi làm thay"
+                                   ValueChanged="@(async (NhanSuViewModel newPerson) => await AddNhanSuThayCaAsync(newPerson))"
+                                   Variant="Variant.Outlined" Class="mb-4"
+                                   AdornmentIcon="@Icons.Material.Filled.GroupAdd">
+                            @foreach (var ns in DanhSachNhanSuKhac.Where(ns => !CurrentAttendanceList.Any(att => att.Person.Id == ns.Id)))
+                            {
+                                <MudSelectItem Value="ns">@ns.HoTen (@ns.CaMacDinh)</MudSelectItem>
+                            }
+                        </MudSelect>
+
+                        <MudDivider Class="my-4" />
+
+                        <MudText Typo="Typo.subtitle1" Class="mb-3">
+                            Danh sách Nhân sự Trực ca (@CurrentAttendanceList.Count người)
+                        </MudText>
+
+                        @* Header cho Tab 1 *@
+                        <MudHidden Breakpoint="Breakpoint.SmAndDown">
+                            <MudGrid Class="py-2 px-4 mb-2 mud-border-b-2">
+                                <MudItem md="2"><MudText Typo="Typo.subtitle2">Tên Nhân sự</MudText></MudItem>
+                                <MudItem md="3"><MudText Typo="Typo.subtitle2">Loại Công & Hệ số</MudText></MudItem>
+                                <MudItem md="3"><MudText Typo="Typo.subtitle2">Công Quy Đổi & Ăn ca</MudText></MudItem>
+                                <MudItem md="4" Class="d-flex justify-end"><MudText Typo="Typo.subtitle2">Trạng thái & Hành động</MudText></MudItem>
+                            </MudGrid>
+                        </MudHidden>
+
+                        <MudStack Spacing="3">
+                            @foreach (var context in CurrentAttendanceList)
+                            {
+                                <MudPaper Elevation="4" Class="pa-4 border-l-8 border-primary attendance-card">
+                                    <MudGrid>
+
+                                        @* CỘT 1: Tên Nhân sự (md="2") *@
+                                        <MudItem xs="12" sm="4" md="2">
+                                            <MudText Typo="Typo.body2" Color="Color.Primary" Class="font-weight-bold">@context.Person.HoTen</MudText>
+                                            @if (context.IsThayCa)
+                                            {
+                                                <MudChip T="string" Size="Size.Small" Color="@Color.Warning">Thay ca</MudChip>
+                                            }
+                                            <MudText Typo="Typo.caption" Color="@Color.Dark" Class="mt-1 d-block">(@context.Person.CaMacDinh)</MudText>
+                                            <MudHidden Breakpoint="Breakpoint.MdAndUp">
+                                                <MudDivider Class="my-2" />
+                                            </MudHidden>
+                                        </MudItem>
+
+                                        @* CỘT 2: Loại Công & Hệ số (md="3") *@
+                                        <MudItem xs="6" sm="6" md="3">
+                                            <MudText Typo="Typo.subtitle2" Color="@Color.Secondary" Class="d-block d-md-none">Loại Công:</MudText>
+                                            <MudSelect T="string" @bind-Value="context.LoaiCongKey"
+                                                       Variant="@Variant.Text"
+                                                       AdornmentIcon="@Icons.Material.Filled.Work"
+                                                       Immediate="true">
+                                                @foreach (var lc in DanhSachLoaiCongChiTiet)
+                                                {
+                                                    <MudSelectItem Value="lc.Key">
+                                                        @lc.Name
+                                                        @(lc.Key != "CONGKHOAN" ? $"({lc.Coefficient.ToString("F1")}x)" : "(Theo định mức)")
+                                                    </MudSelectItem>
+                                                }
+                                            </MudSelect>
+
+                                            @* 🌟 KHU VỰC NHẬP LIỆU CÔNG KHOÁN 🌟 *@
+                                            @if (context.LoaiCongKey == "CONGKHOAN")
+                                            {
+                                                <div class="mt-2 pa-2 mud-border-r-2" style="border-left: 4px solid var(--mud-palette-warning);">
+                                                    <MudNumericField T="double" @bind-Value="context.PieceworkUnitWork"
+                                                                     Label="Định mức Công"
+                                                                     Variant="Variant.Text"
+                                                                     Min="0.0" Step="0.1" Max="2.0"
+                                                                     Margin="Margin.Dense" />
+
+                                                    <MudText Typo="Typo.caption" Class="mt-2 mb-1">Hoàn thành (@context.PieceworkCompletionPercentage.ToString("F0")%)</MudText>
+                                                    <MudSlider @bind-Value="context.PieceworkCompletionPercentage"
+                                                               Min="0" Max="100" Step="5" Color="Color.Warning"
+                                                               T="double" />
+                                                </div>
+                                            }
+                                        </MudItem>
+
+                                        @* CỘT 3: Công Quy Đổi & Ăn Ca (md="3") *@
+                                        <MudItem xs="6" sm="6" md="3">
+                                            <MudText Typo="Typo.subtitle2" Color="@Color.Secondary" Class="d-block d-md-none">Công Quy Đổi:</MudText>
+                                            <div class="d-flex align-center mb-2">
+                                                @{
+                                                    var congQuyDoi = CalculateCongQuyDoi(context.LoaiCongKey, context.PieceworkUnitWork, context.PieceworkCompletionPercentage);
+                                                    var congColor = congQuyDoi >= 1.0 ? Color.Success : (congQuyDoi > 0 ? Color.Warning : Color.Dark);
+                                                }
+                                                <MudText Typo="Typo.h6" Class="font-weight-bold mr-1" Color="@congColor">
+                                                    @congQuyDoi.ToString("F2")
+                                                </MudText>
+                                                <MudText Typo="Typo.caption" Color="Color.Dark">CÔNG</MudText>
+                                            </div>
+
+                                            <MudText Typo="Typo.subtitle2" Color="@Color.Secondary" Class="d-block d-md-none mt-2">Ăn ca:</MudText>
+                                            <MudCheckBox T="bool" @bind-Checked="@context.IsDangKyAnCa" Label="Ăn Ca"
+                                                         Size="@Size.Small" Color="@Color.Warning" Class="mt-0" />
+                                        </MudItem>
+                                        
+                                        @* CỘT 4: Hành động (md="4") *@
+                                        <MudItem xs="12" sm="12" md="4" Class="d-flex flex-column align-end justify-start">
+                                            
+                                            @if (context.ThoiGianCham.HasValue)
+                                            {
+                                                <MudChip T="string" Size="Size.Medium" Color="@Color.Success" Class="mt-1">
+                                                    Đã chấm lúc @context.ThoiGianCham.Value.ToString("HH:mm")
+                                                </MudChip>
+                                            }
+                                            else
+                                            {
+                                                <MudButton Size="Size.Medium" Variant="@Variant.Filled" Color="@Color.Primary"
+                                                           OnClick="@(() => SubmitAttendance(context))" Class="mt-1">
+                                                    CHẤM CÔNG
+                                                </MudButton>
+                                            }
+                                            
+                                            @* Nút Xóa/Khóa *@
+                                            <div class="mt-2">
+                                                @if (context.IsThayCa)
+                                                {
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="@Size.Small"
+                                                                   Color="@Color.Error" OnClick="@(() => RemoveNhanSu(context))" />
+                                                }
+                                                else
+                                                {
+                                                    <MudIcon Icon="@Icons.Material.Filled.Lock" Size="@Size.Small" Title="Không thể xóa" />
+                                                }
+                                            </div>
+                                        </MudItem>
+                                    </MudGrid>
+                                </MudPaper>
+                            }
+                        </MudStack>
+                        
+                    </MudTabPanel>
+
+                    @* ========================================================= *@
+                    @* TAB 2: GIAO VIỆC (ĐÃ SỬA LỖI BIÊN DỊCH MUDSELECT)  *@
+                    @* ========================================================= *@
+                    <MudTabPanel Text="2. Giao việc" Icon="@Icons.Material.Filled.Assignment">
+                        
+                        <MudExpansionPanel Text="Giao Nhiệm vụ Chung (Cho nhiều người)" IsExpanded="true" Class="mb-4">
+                            <ChildContent>
+                                <MudPaper Elevation="2" Class="pa-4 mt-2">
+                                    <div class="d-flex flex-column" style="position: relative;">
+                                        <div class="d-flex align-center">
+                                            <MudTextField T="string"
+                                                          @bind-Value="NewCommonJobInput"
+                                                          Placeholder="Nhập tên nhiệm vụ chung (hoặc bấm mic)"
+                                                          Variant="@Variant.Outlined"
+                                                          Margin="@Margin.Dense"
+                                                          Immediate="true"
+                                                          Adornment="Adornment.End"
+                                                          AdornmentIcon="@Icons.Material.Filled.Mic"
+                                                          OnAdornmentClick="StartCommonVoiceInput"
+                                                          OnKeyUp="@((e) => SuggestCommonNhiemVu(e))"
+                                                          Class="flex-grow-1" />
+                                        </div>
+
+                                        @* HỘP GỢI Ý CHUNG *@
+                                        @if (_commonSuggestions.Any())
+                                        {
+                                            <MudPaper Class="pa-2 suggestion-area" Elevation="8" Outlined="true">
+                                                <div class="d-flex justify-space-between align-center mb-1">
+                                                    <MudText Typo="Typo.caption" Color="Color.Primary" Class="font-weight-bold">Gợi ý Nhiệm vụ Chuẩn hóa:</MudText>
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Close" Size="@Size.Small" OnClick="DismissCommonSuggestions" />
+                                                </div>
+                                                <MudStack Spacing="1">
+                                                    @foreach (var nv in _commonSuggestions)
+                                                    {
+                                                        <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Success"
+                                                                   OnClick="@(() => ApplyCommonNhiemVuSuggestion(nv))"
+                                                                   Class="justify-start">
+                                                            <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" Class="mr-1" />
+                                                            @nv.TenNhiemVu
+                                                        </MudButton>
+                                                    }
+                                                </MudStack>
+                                            </MudPaper>
+                                        }
+
+                                        <MudText Typo="Typo.subtitle2" Class="mt-3 mb-2 d-flex align-center">
+                                            <MudIcon Icon="@Icons.Material.Filled.Group" Size="Size.Small" Class="mr-1" />
+                                            Chỉ định Nhân sự thực hiện (@SelectedPersonIds.Count()/@CurrentAttendanceList.Count)
+                                        </MudText>
+
+                                        <MudSelect T="int" MultiSelection="true" 
+                                                   SelectedValues="SelectedPersonIds"
+                                                   SelectedValuesChanged="HandleSelectedValuesChanged" 
+                                                   Variant="Variant.Outlined" Margin="Margin.Dense" Placeholder="Chọn người làm">
+                                            @foreach (var context in CurrentAttendanceList)
+                                            {
+                                                <MudSelectItem Value="context.Person.Id">@context.Person.HoTen</MudSelectItem>
+                                            }
+                                        </MudSelect>
+
+                                        <MudButton Variant="Variant.Filled" Color="Color.Tertiary" Class="mt-3"
+                                                   OnClick="AddCommonJobToSelected"
+                                                   Disabled="string.IsNullOrWhiteSpace(NewCommonJobInput) || !SelectedPersonIds.Any()">
+                                            <MudIcon Icon="@Icons.Material.Filled.Assignment" Class="mr-1" />
+                                            GIAO VIỆC CHUNG CHO (@SelectedPersonIds.Count()) NGƯỜI
+                                        </MudButton>
+                                    </div>
+                                </MudPaper>
+                            </ChildContent>
+                        </MudExpansionPanel>
+                        <MudDivider Class="my-4" />
+
+                        <MudText Typo="Typo.subtitle1" Class="mb-3">Danh sách Chi tiết Giao việc Cá nhân</MudText>
+
+                        @* Header cho Tab 2 *@
+                        <MudHidden Breakpoint="Breakpoint.SmAndDown">
+                            <MudGrid Class="py-2 px-4 mb-2 mud-border-b-2">
+                                <MudItem md="2"><MudText Typo="Typo.subtitle2">Tên Nhân sự</MudText></MudItem>
+                                <MudItem md="10"><MudText Typo="Typo.subtitle2">Công Việc/Nhiệm Vụ (Mặc định & Tùy chỉnh)</MudText></MudItem>
+                            </MudGrid>
+                        </MudHidden>
+                        
+                        @* Lặp qua danh sách nhân sự để giao việc *@
+                        <MudStack Spacing="3">
+                            @foreach (var context in CurrentAttendanceList)
+                            {
+                                <MudPaper Elevation="4" Class="pa-4 border-l-8 border-tertiary attendance-card">
+                                    <MudGrid>
+                                        
+                                        @* CỘT 1: Tên Nhân sự (md="2") *@
+                                        <MudItem xs="12" sm="4" md="2">
+                                            <MudText Typo="Typo.body2" Color="Color.Primary" Class="font-weight-bold">@context.Person.HoTen</MudText>
+                                            <MudText Typo="Typo.caption" Color="@Color.Dark" Class="mt-1 d-block">(@context.Person.CaMacDinh)</MudText>
+                                            <MudHidden Breakpoint="Breakpoint.MdAndUp">
+                                                <MudDivider Class="my-2" />
+                                            </MudHidden>
+                                        </MudItem>
+
+                                        @* CỘT 2: Giao việc (md="10") *@
+                                        <MudItem xs="12" sm="8" md="10">
+                                            <div class="d-flex flex-column job-assignment-content" style="width: 100%;">
+
+                                                <MudText Typo="Typo.subtitle2" Color="@Color.Secondary" Class="mt-1">Nhiệm vụ Tùy chỉnh:</MudText>
+                                                <div class="d-flex flex-wrap gap-1 mt-1">
+                                                    @foreach (var job in context.NhiemVuList.Where(j => !j.IsBatBuoc).ToList())
+                                                    {
+                                                        <MudChip T="string" Size="Size.Small" Color="@(job.IsNewAssignment ? Color.Tertiary : Color.Secondary)"
+                                                                 DeleteIcon="@Icons.Material.Filled.Cancel"
+                                                                 OnDelete="@(() => RemoveJob(context, job))">
+                                                            @(job.IsNewAssignment ? "[CHUNG] " : "")@job.TenNhiemVu
+                                                        </MudChip>
+                                                    }
+                                                </div>
+
+                                                <div class="d-flex align-center mt-2">
+                                                    <MudTextField T="string"
+                                                                  @bind-Value="context.NewJobInput"
+                                                                  Placeholder="Giao nhiệm vụ cá nhân (hoặc bấm mic để nói)..."
+                                                                  Variant="@Variant.Text"
+                                                                  Margin="@Margin.Dense"
+                                                                  Immediate="true"
+                                                                  Adornment="Adornment.End"
+                                                                  AdornmentIcon="@Icons.Material.Filled.Mic"
+                                                                  OnAdornmentClick="@(() => StartVoiceInput(context))"
+                                                                  OnKeyUp="@((e) => SuggestNhiemVu(context, e))"
+                                                                  Class="flex-grow-1" />
+
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Add" Size="@Size.Small"
+                                                                   Color="@Color.Success"
+                                                                   OnClick="@(() => AddCustomJob(context))"
+                                                                   Class="ml-1" />
+                                                </div>
+
+                                                @* HỘP GỢI Ý RIÊNG *@
+                                                @if (context == _currentSuggestingRecord && _suggestions.Any())
+                                                {
+                                                    <MudPaper Class="pa-2 suggestion-area" Elevation="8" Outlined="true">
+                                                        <div class="d-flex justify-space-between align-center mb-1">
+                                                            <MudText Typo="Typo.caption" Color="Color.Primary" Class="font-weight-bold">Gợi ý Nhiệm vụ Chuẩn hóa:</MudText>
+
+                                                            <MudIconButton Icon="@Icons.Material.Filled.Close"
+                                                                           Size="@Size.Small"
+                                                                           OnClick="DismissSuggestions" />
+                                                        </div>
+                                                        <MudStack Spacing="1">
+                                                            @foreach (var nv in _suggestions)
+                                                            {
+                                                                <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Success"
+                                                                           OnClick="@(() => ApplyNhiemVuSuggestion(context, nv))"
+                                                                           Class="justify-start">
+                                                                    <MudIcon Icon="@Icons.Material.Filled.CheckCircle" Size="Size.Small" Class="mr-1" />
+                                                                    @nv.TenNhiemVu
+                                                                </MudButton>
+                                                            }
+                                                        </MudStack>
+                                                    </MudPaper>
+                                                }
+
+                                                @if (context.NhiemVuChuanHoaId.HasValue)
+                                                {
+                                                    <MudText Typo="Typo.body2" Color="Color.Success" Class="mt-1">
+                                                        <MudIcon Icon="@Icons.Material.Filled.Tag" Size="Size.Small" Class="mr-1" />
+                                                        Chuẩn hóa: **@GetNhiemVuName(context.NhiemVuChuanHoaId.Value)**
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Clear" Size="Size.Small" OnClick="@(() => ClearNhiemVuSuggestion(context))" />
+                                                    </MudText>
+                                                }
+
+                                                <MudDivider Class="my-2" />
+
+                                                <MudExpansionPanel Class="mud-elevation-0 pa-0">
+                                                    <TitleContent>
+                                                        <MudText Typo="Typo.body2" Class="d-flex align-center">
+                                                            Nhiệm vụ Mặc định
+                                                            <MudChip T="string" Size="@Size.Small" Color="@Color.Primary" Class="ml-2">
+                                                                @context.NhiemVuList.Count(j => j.IsBatBuoc) Bắt buộc
+                                                            </MudChip>
+                                                        </MudText>
+                                                    </TitleContent>
+                                                    <ChildContent>
+                                                        <div class="d-flex flex-wrap gap-1 mt-2">
+                                                            @foreach (var job in context.NhiemVuList.Where(j => j.IsBatBuoc).ToList())
+                                                            {
+                                                                <MudChip T="string" Size="Size.Small" Color="@Color.Primary"
+                                                                         DeleteIcon="@Icons.Material.Filled.Lock">
+                                                                    @job.TenNhiemVu
+                                                                </MudChip>
+                                                            }
+                                                        </div>
+                                                    </ChildContent>
+                                                </MudExpansionPanel>
+                                            </div>
+                                        </MudItem>
+                                    </MudGrid>
+                                </MudPaper>
+                            }
+                        </MudStack>
+
+                    </MudTabPanel>
+
+                </MudTabs>
+
+            </MudCardContent>
+
+            @* ---------------------------------------------------- *@
+            @* FOOTER ACTIONS * @
+            @* ---------------------------------------------------- *@
+            <MudCardActions Class="d-flex justify-between pa-4">
+                
+                @* Nút Quay lại/Hủy (Luôn hiển thị) *@
+                <MudButton Variant="@Variant.Text" Color="@Color.Secondary">HỦY/ĐÓNG</MudButton>
+
+                @if (ActivePanelIndex == 0)
+                {
+                    <MudButton Variant="@Variant.Filled" Color="@Color.Primary" OnClick="ProceedToJobAssignment" Disabled="@_processing">
+                        @if (_processing)
+                        {
+                            <span><MudProgressCircular Class="mr-1" Size="Size.Small" Indeterminate="true" />Đang xử lý...</span>
+                        }
+                        else
+                        {
+                            <span>LƯU & CHUYỂN SANG GIAO VIỆC (@CurrentAttendanceList.Count người)</span>
+                        }
+                    </MudButton>
+                }
+                else
+                {
+                    <MudButton Variant="@Variant.Filled" Color="@Color.Primary" OnClick="SaveAllAssignments" Disabled="@_processing">
+                        @if (_processing)
+                        {
+                            <span><MudProgressCircular Class="mr-1" Size="Size.Small" Indeterminate="true" />Đang lưu...</span>
+                        }
+                        else
+                        {
+                            <span>HOÀN TẤT & LƯU TẤT CẢ DỮ LIỆU</span>
+                        }
+                    </MudButton>
+                }
+            </MudCardActions>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    // --- FORM STATE & MOCK DATA ---
+    public class GiaoViecAnCa { }
+
+    private bool _processing = false;
+    private string TenCaHienTai = "CA2 (14:00 - 22:00)";
+    
+    // 🌟 CONTROL TAB INDEX 🌟
+    private int ActivePanelIndex { get; set; } = 0; 
+    
+    // Autocomplete/Suggestion State - CÁ NHÂN
+    private AttendanceRecordViewModel _currentSuggestingRecord;
+    private List<NhiemVuMacDinhViewModel> _suggestions = new();
+
+    // Autocomplete/Suggestion State - CHUNG
+    private string NewCommonJobInput { get; set; } = string.Empty;
+    private int? CommonJobChuanHoaId { get; set; }
+    private List<NhiemVuMacDinhViewModel> _commonSuggestions = new();
+    
+    // ĐÃ SỬA: Thay thế HashSet<int> bằng IEnumerable<int> và dùng SelectedValuesChanged tường minh
+    private IEnumerable<int> SelectedPersonIds { get; set; } = new HashSet<int>(); 
+
+    // --- LOGIC SỬA LỖI LIÊN KẾT DỮ LIỆU (MudSelect) ---
+    // Phương thức này có chữ ký chính xác EventCallback<IEnumerable<int>>
+    private Task HandleSelectedValuesChanged(IEnumerable<int> selectedIds)
+    {
+        // Cập nhật giá trị đã chọn
+        SelectedPersonIds = selectedIds; 
+        
+        // Bắt buộc gọi StateHasChanged
+        StateHasChanged(); 
+        
+        return Task.CompletedTask;
+    }
+    
+    public class NhiemVuItem
+    {
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public string TenNhiemVu { get; set; }
+        public bool IsBatBuoc { get; set; }
+        public int? NhiemVuChuanHoaId { get; set; } 
+        public bool IsNewAssignment { get; set; } = false; // Cờ nhiệm vụ được giao hàng loạt
+    }
+    
+    public class WorkType
+    {
+        public string Key { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
+        public double Coefficient { get; set; } 
+    }
+
+    private List<WorkType> DanhSachLoaiCongChiTiet = new()
+    {
+        new WorkType { Key = "CONGCA", Name = "Công Ca (8h)", Coefficient = 1.0 },
+        new WorkType { Key = "CONGTANGCA", Name = "Công Tăng Ca (4h)", Coefficient = 0.5 }, 
+        new WorkType { Key = "CONGNGHIDEM", Name = "Công Đêm (8h)", Coefficient = 1.3 },
+        new WorkType { Key = "CONGKHOAN", Name = "Công Khoán", Coefficient = 0.0 }, 
+        new WorkType { Key = "NGHIPHEP", Name = "Nghỉ Phép", Coefficient = 1.0 },
+        new WorkType { Key = "NGHIKLUONG", Name = "Nghỉ Không Lương", Coefficient = 0.0 },
+        new WorkType { Key = "CONGBU", Name = "Công Bù", Coefficient = 1.0 },
+    };
+
+    private double GetWorkTypeCoefficient(string key) =>
+        DanhSachLoaiCongChiTiet.FirstOrDefault(w => w.Key == key)?.Coefficient ?? 0.0;
+
+    private string GetWorkTypeName(string key) =>
+        DanhSachLoaiCongChiTiet.FirstOrDefault(w => w.Key == key)?.Name ?? "Không xác định";
+
+    private double CalculateCongQuyDoi(string loaiCongKey, double pieceworkUnitWork, double completionPercentage)
+    {
+        if (loaiCongKey == "CONGKHOAN")
+        {
+            double ratio = Math.Clamp(completionPercentage / 100.0, 0.0, 1.0);
+            return pieceworkUnitWork * ratio;
+        }
+        return GetWorkTypeCoefficient(loaiCongKey);
+    }
+
+    private List<AttendanceRecordViewModel> CurrentAttendanceList = new();
+
+    private List<NhanSuViewModel> DanhSachNhanSuKhac = new()
+    {
+        new NhanSuViewModel { Id = 10, HoTen = "Lê Văn E", CaMacDinh = "CA1" },
+        new NhanSuViewModel { Id = 11, HoTen = "Phan Thị F", CaMacDinh = "Hành chính" },
+        new NhanSuViewModel { Id = 12, HoTen = "Trịnh Xuân G", CaMacDinh = "CA3" },
+    };
+
+    private List<NhiemVuMacDinhViewModel> DanhMucNhiemVuChuanHoa = new()
+    {
+        new NhiemVuMacDinhViewModel { Id = 15, TenNhiemVu = "Kiểm tra an toàn PCCC định kỳ" },
+        new NhiemVuMacDinhViewModel { Id = 22, TenNhiemVu = "Báo cáo sản lượng cuối ca" },
+        new NhiemVuMacDinhViewModel { Id = 38, TenNhiemVu = "Vệ sinh khu vực sản xuất A" },
+        new NhiemVuMacDinhViewModel { Id = 45, TenNhiemVu = "Theo dõi nhiệt độ Lò X" },
+        new NhiemVuMacDinhViewModel { Id = 51, TenNhiemVu = "Bảo trì máy nén khí Z" },
+    };
+
+    public class NhanSuViewModel
+    {
+        public int Id { get; set; }
+        public string HoTen { get; set; }
+        public string CaMacDinh { get; set; }
+    }
+
+    public class NhiemVuMacDinhViewModel
+    {
+        public int Id { get; set; }
+        public string TenNhiemVu { get; set; }
+    }
+
+    public class AttendanceRecordViewModel
+    {
+        public NhanSuViewModel Person { get; set; }
+        public List<NhiemVuItem> NhiemVuList { get; set; } = new();
+        public string NewJobInput { get; set; } 
+        public int? NhiemVuChuanHoaId { get; set; } 
+        public string LoaiCongKey { get; set; } = "CONGCA";
+        public DateTime? ThoiGianCham { get; set; }
+        public bool IsDangKyAnCa { get; set; }
+        public bool IsThayCa { get; set; }
+        public double PieceworkUnitWork { get; set; } = 0.8;
+        public double PieceworkCompletionPercentage { get; set; } = 100.0;
+    }
+
+    // --- LOGIC KHỞI TẠO ---
+    protected override void OnInitialized()
+    {
+        // 1. Dữ liệu mặc định 
+        CurrentAttendanceList.AddRange(new List<AttendanceRecordViewModel>
+        {
+            new AttendanceRecordViewModel {
+                Person = new NhanSuViewModel { Id = 1, HoTen = "Trần Văn A (Trưởng ca)", CaMacDinh = "CA2" },
+                IsDangKyAnCa = true,
+                LoaiCongKey = "CONGCA", 
+                ThoiGianCham = DateTime.Now.AddHours(-1),
+                NhiemVuList = new List<NhiemVuItem>
+                {
+                    new NhiemVuItem { TenNhiemVu = "Kiểm tra an toàn định kỳ", IsBatBuoc = true, NhiemVuChuanHoaId = 15 },
+                    new NhiemVuItem { TenNhiemVu = "Báo cáo sản lượng ca", IsBatBuoc = true, NhiemVuChuanHoaId = 22 },
+                }
+            },
+            new AttendanceRecordViewModel {
+                Person = new NhanSuViewModel { Id = 2, HoTen = "Nguyễn Thị B", CaMacDinh = "CA2" },
+                IsDangKyAnCa = true,
+                LoaiCongKey = "CONGCA",
+                NhiemVuList = new List<NhiemVuItem>
+                {
+                    new NhiemVuItem { TenNhiemVu = "Vận hành Khu Vực A", IsBatBuoc = true },
+                    new NhiemVuItem { TenNhiemVu = "Kiểm tra chất lượng mẫu", IsBatBuoc = false },
+                }
+            },
+            new AttendanceRecordViewModel {
+                Person = new NhanSuViewModel { Id = 3, HoTen = "Đinh Văn C", CaMacDinh = "CA2" },
+                IsDangKyAnCa = true,
+                LoaiCongKey = "CONGCA",
+                PieceworkUnitWork = 1.0,
+                PieceworkCompletionPercentage = 100,
+                NhiemVuList = new List<NhiemVuItem>
+                {
+                    new NhiemVuItem { TenNhiemVu = "Vận hành Khu Vực B", IsBatBuoc = true },
+                }
+            },
+        });
+        
+        // Khởi tạo SelectedPersonIds với IEnumerable<int>
+        SelectedPersonIds = CurrentAttendanceList.Select(r => r.Person.Id).ToList();
+    }
+
+    private string GetNhiemVuName(int id)
+    {
+        return DanhMucNhiemVuChuanHoa.FirstOrDefault(nv => nv.Id == id)?.TenNhiemVu ?? $"ID {id} (Lỗi)";
+    }
+
+    // --- LOGIC GIAO VIỆC ---
+
+    private void SuggestNhiemVu(AttendanceRecordViewModel record, KeyboardEventArgs e)
+    {
+        _currentSuggestingRecord = record;
+        _suggestions.Clear();
+
+        if (string.IsNullOrWhiteSpace(record.NewJobInput) || e.Key == "Enter")
+        {
+            if (e.Key == "Enter") AddCustomJob(record);
+            return;
+        }
+
+        if (record.NhiemVuChuanHoaId.HasValue && !record.NewJobInput.Equals(GetNhiemVuName(record.NhiemVuChuanHoaId.Value), StringComparison.OrdinalIgnoreCase))
+        {
+            record.NhiemVuChuanHoaId = null;
+        }
+
+        string keyword = record.NewJobInput.ToLower().Trim();
+
+        if (keyword.Length < 3) return;
+
+        var filtered = DanhMucNhiemVuChuanHoa
+              .Where(nv => Regex.IsMatch(nv.TenNhiemVu, Regex.Escape(keyword), RegexOptions.IgnoreCase) ||
+                           keyword.Split(' ').Any(k => k.Length > 2 && nv.TenNhiemVu.ToLower().Contains(k))) // <--- Đã sửa thành TenNhiemVu
+              .Take(4)
+              .ToList();
+
+        if (filtered.Any()) _suggestions = filtered;
+        StateHasChanged();
+    }
+
+    private void ApplyNhiemVuSuggestion(AttendanceRecordViewModel record, NhiemVuMacDinhViewModel suggestion)
+    {
+        record.NhiemVuChuanHoaId = suggestion.Id;
+        record.NewJobInput = suggestion.TenNhiemVu;
+        Snackbar.Add($"Đã chọn Nhiệm vụ Chuẩn hóa: {suggestion.TenNhiemVu}", Severity.Info);
+        DismissSuggestions();
+    }
+
+    private void DismissSuggestions()
+    {
+        _suggestions.Clear();
+        _currentSuggestingRecord = null;
+        StateHasChanged();
+    }
+
+
+    private void ClearNhiemVuSuggestion(AttendanceRecordViewModel record)
+    {
+        record.NhiemVuChuanHoaId = null;
+        Snackbar.Add($"Đã xóa ID chuẩn hóa khỏi công việc của {record.Person.HoTen}.", Severity.Warning);
+    }
+
+    private async Task StartVoiceInput(AttendanceRecordViewModel record)
+    {
+        _currentSuggestingRecord = record;
+        Snackbar.Add($"Đang lắng nghe giọng nói cho {record.Person.HoTen}...", Severity.Warning, config => { config.CloseAfterNavigation = false; });
+
+        await Task.Delay(2500); 
+
+        string recognizedText = $"Sửa chữa khẩn cấp hệ thống lạnh khu {record.Person.Id}.";
+
+        Snackbar.Add($"Nhận dạng thành công: '{recognizedText}'", Severity.Info);
+
+        record.NewJobInput = recognizedText;
+        record.NhiemVuChuanHoaId = null;
+        SuggestNhiemVu(record, new KeyboardEventArgs());
+        StateHasChanged();
+    }
+
+    private void AddCustomJob(AttendanceRecordViewModel record)
+    {
+        if (string.IsNullOrWhiteSpace(record.NewJobInput))
+        {
+            Snackbar.Add($"Vui lòng nhập hoặc chọn nhiệm vụ chuẩn hóa.", Severity.Error);
+            return;
+        }
+
+        if (record.NhiemVuList.Any(j => j.TenNhiemVu.Equals(record.NewJobInput.Trim(), StringComparison.OrdinalIgnoreCase)))
+        {
+            Snackbar.Add("Công việc này đã có trong danh sách.", Severity.Warning);
+            return;
+        }
+
+        var newJob = new NhiemVuItem
+        {
+            TenNhiemVu = record.NewJobInput.Trim(),
+            IsBatBuoc = false,
+            NhiemVuChuanHoaId = record.NhiemVuChuanHoaId,
+            IsNewAssignment = false 
+        };
+
+        record.NhiemVuList.Add(newJob);
+
+        record.NewJobInput = string.Empty;
+        record.NhiemVuChuanHoaId = null;
+        DismissSuggestions();
+
+        Snackbar.Add($"Đã giao nhiệm vụ mới cho **{record.Person.HoTen}**.", Severity.Success);
+    }
+
+    private void RemoveJob(AttendanceRecordViewModel record, NhiemVuItem job)
+    {
+        if (job.IsBatBuoc)
+        {
+            Snackbar.Add("Không thể xóa công việc bắt buộc của ca trực.", Severity.Error);
+        }
+        else
+        {
+            record.NhiemVuList.Remove(job);
+            Snackbar.Add($"Đã xóa nhiệm vụ tùy chỉnh.", Severity.Warning);
+        }
+    }
+
+
+    // [Các hàm giao việc chung]
+
+    private void SuggestCommonNhiemVu(KeyboardEventArgs e)
+    {
+        _commonSuggestions.Clear();
+        if (string.IsNullOrWhiteSpace(NewCommonJobInput) || e.Key == "Enter")
+        {
+            return;
+        }
+        
+        if (CommonJobChuanHoaId.HasValue && !NewCommonJobInput.Equals(GetNhiemVuName(CommonJobChuanHoaId.Value), StringComparison.OrdinalIgnoreCase))
+        {
+            CommonJobChuanHoaId = null;
+        }
+
+        string keyword = NewCommonJobInput.ToLower().Trim();
+
+        if (keyword.Length < 3) return;
+
+        var filtered = DanhMucNhiemVuChuanHoa
+            .Where(nv => Regex.IsMatch(nv.TenNhiemVu, Regex.Escape(keyword), RegexOptions.IgnoreCase))
+            .Take(4)
+            .ToList();
+
+        if (filtered.Any()) _commonSuggestions = filtered;
+        StateHasChanged();
+    }
+    
+    private void ApplyCommonNhiemVuSuggestion(NhiemVuMacDinhViewModel suggestion)
+    {
+        CommonJobChuanHoaId = suggestion.Id;
+        NewCommonJobInput = suggestion.TenNhiemVu;
+        Snackbar.Add($"Đã chọn Nhiệm vụ Chuẩn hóa chung: {suggestion.TenNhiemVu}", Severity.Info);
+        DismissCommonSuggestions();
+    }
+    
+    private void DismissCommonSuggestions()
+    {
+        _commonSuggestions.Clear();
+        StateHasChanged();
+    }
+    
+    private void AddCommonJobToSelected()
+    {
+        if (string.IsNullOrWhiteSpace(NewCommonJobInput))
+        {
+            Snackbar.Add("Vui lòng nhập tên nhiệm vụ chung.", Severity.Error);
+            return;
+        }
+        if (!SelectedPersonIds.Any())
+        {
+            Snackbar.Add("Vui lòng chọn ít nhất một nhân sự để giao việc.", Severity.Error);
+            return;
+        }
+
+        var newJobTemplate = new NhiemVuItem
+        {
+            TenNhiemVu = NewCommonJobInput.Trim(),
+            IsBatBuoc = false,
+            NhiemVuChuanHoaId = CommonJobChuanHoaId,
+            IsNewAssignment = true 
+        };
+
+        // Sử dụng SelectedPersonIds (IEnumerable<int>)
+        var selectedRecords = CurrentAttendanceList.Where(r => SelectedPersonIds.Contains(r.Person.Id)).ToList();
+        int addedCount = 0;
+
+        foreach (var record in selectedRecords)
+        {
+            if (!record.NhiemVuList.Any(j => j.TenNhiemVu.Equals(newJobTemplate.TenNhiemVu, StringComparison.OrdinalIgnoreCase) && !j.IsBatBuoc))
+            {
+                record.NhiemVuList.Add(new NhiemVuItem
+                {
+                    TenNhiemVu = newJobTemplate.TenNhiemVu,
+                    IsBatBuoc = newJobTemplate.IsBatBuoc,
+                    NhiemVuChuanHoaId = newJobTemplate.NhiemVuChuanHoaId,
+                    IsNewAssignment = true 
+                });
+                addedCount++;
+            }
+        }
+
+        NewCommonJobInput = string.Empty;
+        CommonJobChuanHoaId = null;
+        DismissCommonSuggestions();
+
+        Snackbar.Add($"Đã giao nhiệm vụ chung cho **{addedCount}** nhân sự.", Severity.Success);
+    }
+    
+    private async Task StartCommonVoiceInput()
+    {
+        Snackbar.Add($"Đang lắng nghe giọng nói cho Nhiệm vụ Chung...", Severity.Warning, config => { config.CloseAfterNavigation = false; });
+
+        await Task.Delay(2500); 
+
+        string recognizedText = $"Kiểm tra toàn bộ hệ thống thoát nước trước khi kết thúc ca.";
+
+        Snackbar.Add($"Nhận dạng thành công: '{recognizedText}'", Severity.Info);
+
+        NewCommonJobInput = recognizedText;
+        CommonJobChuanHoaId = null;
+        SuggestCommonNhiemVu(new KeyboardEventArgs()); 
+        StateHasChanged();
+    }
+
+
+    // --- LOGIC CHUYỂN TAB (MỚI) & CHẤM CÔNG ---
+    
+    private void SubmitAttendance(AttendanceRecordViewModel record)
+    {
+        if (record.LoaiCongKey == "CONGKHOAN" && record.PieceworkUnitWork <= 0)
+        {
+             Snackbar.Add($"Vui lòng đặt định mức công khoán cho {record.Person.HoTen}.", Severity.Error);
+             return;
+        }
+        record.ThoiGianCham = DateTime.Now;
+        Snackbar.Add($"Đã chấm **{GetWorkTypeName(record.LoaiCongKey)}** cho {record.Person.HoTen} lúc {record.ThoiGianCham.Value:HH:mm}.", Severity.Success);
+    }
+    
+    private async Task ProceedToJobAssignment()
+    {
+        _processing = true;
+        var unsubmitted = CurrentAttendanceList.Where(r => !r.ThoiGianCham.HasValue).ToList();
+
+        if (unsubmitted.Any())
+        {
+            var names = string.Join(", ", unsubmitted.Select(r => r.Person.HoTen));
+            Snackbar.Add($"Chưa chấm công cho {unsubmitted.Count} người: {names}", Severity.Warning, config => { config.CloseAfterNavigation = false; });
+            _processing = false;
+            return;
+        }
+
+        await Task.Delay(1000); 
+
+        ActivePanelIndex = 1; 
+        Snackbar.Add("Đã lưu dữ liệu chấm công. Chuyển sang bước giao việc.", Severity.Info);
+        _processing = false;
+    }
+
+    private async Task SaveAllAssignments()
+    {
+        _processing = true;
+        await Task.Delay(2000); 
+
+        _processing = false;
+        Snackbar.Add($"Đã lưu thành công **TẤT CẢ** dữ liệu ca trực ({CurrentAttendanceList.Count} nhân sự).", Severity.Success, config => { config.CloseAfterNavigation = false; });
+    }
+
+    // --- HÀM THAY CA ---
+    private Task AddNhanSuThayCaAsync(NhanSuViewModel newPerson)
+    {
+        if (newPerson == null) return Task.CompletedTask;
+        
+        if (CurrentAttendanceList.Any(att => att.Person.Id == newPerson.Id))
+        {
+            Snackbar.Add($"{newPerson.HoTen} đã có mặt trong danh sách.", Severity.Warning);
+            return Task.CompletedTask;
+        }
+
+        var newRecord = new AttendanceRecordViewModel
+        {
+            Person = newPerson,
+            IsThayCa = true, 
+            LoaiCongKey = "CONGCA",
+            IsDangKyAnCa = true, 
+        };
+        
+        CurrentAttendanceList.Add(newRecord);
+        // Cập nhật SelectedPersonIds
+        SelectedPersonIds = CurrentAttendanceList.Select(r => r.Person.Id).ToHashSet(); 
+        Snackbar.Add($"Đã thêm **{newPerson.HoTen}** vào danh sách trực ca.", Severity.Success);
+
+        return Task.CompletedTask;
+    }
+    
+    private void RemoveNhanSu(AttendanceRecordViewModel record)
+    {
+        if (record.IsThayCa)
+        {
+            CurrentAttendanceList.Remove(record);
+            // Cập nhật SelectedPersonIds
+            SelectedPersonIds = CurrentAttendanceList.Select(r => r.Person.Id).ToHashSet(); 
+            Snackbar.Add($"Đã xóa nhân sự thay ca **{record.Person.HoTen}** khỏi danh sách.", Severity.Error);
+        }
+        else
+        {
+            Snackbar.Add("Không thể xóa nhân sự mặc định trong ca.", Severity.Error);
+        }
+    }
+}

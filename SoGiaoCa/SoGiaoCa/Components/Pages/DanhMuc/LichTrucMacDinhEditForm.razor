@@ -1,0 +1,94 @@
+﻿@using SoGiaoCa.Application.DTOs.LichTrucMacDinh
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using SoGiaoCa.Application.Interfaces.Repositories
+
+@inject ILichTrucMacDinhService Service
+@inject ICauHinhCaRepository CaRepo
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6"><MudIcon Icon="@Icons.Material.Filled.EditCalendar" Class="mr-2" />Điều chỉnh lịch trực</MudText>
+    </TitleContent>
+    <DialogContent>
+        <MudForm @ref="_form">
+            <MudGrid Spacing="2">
+                @* Thông tin cố định để xem *@
+                <MudItem xs="12">
+                    <MudAlert Severity="Severity.Info" Dense="true">
+                        <b>@Model.TenNhanSu</b> <br />
+                        Ngày: @Model.NgayApDung.ToString("dd/MM/yyyy")
+                    </MudAlert>
+                </MudItem>
+
+                <MudItem xs="12">
+                    <MudSelect T="int?"
+                               Label="Thay đổi Ca trực"
+                               @bind-Value="Model.MaCaId"
+                               Required="true"
+                               Variant="Variant.Outlined"
+                               AnchorOrigin="Origin.BottomCenter">
+                        @* Tối ưu cho Mobile: Hiện menu từ dưới lên *@
+                        @if (_cas != null)
+                        {
+                            @foreach (var ca in _cas)
+                            {
+                                @* Ép kiểu (int?) một cách tường minh để trình biên dịch không nhầm lẫn *@
+                                <MudSelectItem T="int?" Value="@((int?)ca.Id)">@ca.TenCa</MudSelectItem>
+                            }
+                        }
+                    </MudSelect>
+                </MudItem>
+
+                <MudItem xs="12">
+                    <MudTextField Label="Ghi chú điều chỉnh" @bind-Value="Model.Description" Variant="Variant.Outlined" Lines="2" />
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </DialogContent>
+    <DialogActions>
+        <div class="d-flex pa-3 gap-2 w-100">
+            <MudButton OnClick="() => MudDialog.Cancel()" Variant="Variant.Text" Class="flex-grow-1">Hủy</MudButton>
+            <MudButton Color="Color.Info" Variant="Variant.Filled" OnClick="Submit" Class="flex-grow-1">Cập nhật</MudButton>
+        </div>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] IMudDialogInstance MudDialog { get; set; } = default!;
+    [Parameter] public LichTrucMacDinhViewModel Model { get; set; } = new(); // Dùng luôn ViewModel để lấy tên
+    [Parameter] public int UserId { get; set; }
+
+    private MudForm _form = default!;
+    private List<Domain.Entities.CauHinhCa> _cas = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var data = await CaRepo.GetAllActiveAsync();
+        _cas = data.ToList();
+    }
+
+    private async Task Submit()
+    {
+        var formModel = new LichTrucMacDinhFormModel
+        {
+            Id = Model.Id,
+            MaCaId = Model.MaCaId,
+            NgayApDung = Model.NgayApDung,
+            UserId = UserId,
+            Description = Model.Description
+        };
+
+        try
+        {
+            await Service.SaveAsync(formModel);
+            Snackbar.Add("Cập nhật lịch trực thành công", Severity.Success);
+            MudDialog.Close(DialogResult.Ok(true));
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+    }
+}

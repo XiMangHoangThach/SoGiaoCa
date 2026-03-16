@@ -1,0 +1,216 @@
+﻿@page "/giao-ca-ket-thuc"
+@using System.ComponentModel.DataAnnotations
+@using System.Collections.Generic
+@using MudBlazor.Utilities
+@* Giả định các models đã được định nghĩa *@
+
+<MudCard Class="pa-4" Outlined="true">
+    <MudCardHeader>
+        <CardHeaderContent>
+            <MudText Typo="Typo.h5" Color="Color.Primary">GIAO CA KẾT THÚC (CA CŨ)</MudText>
+            <MudText Typo="Typo.subtitle2">@GiaoCaModel.TenViTri | @GiaoCaModel.TenCaGiao</MudText>
+        </CardHeaderContent>
+    </MudCardHeader>
+    <MudCardContent>
+        <MudForm @ref="Form">
+
+            @* Hiển thị trạng thái nếu bị trả lại để sửa *@
+            @if (GiaoCaModel.TrangThaiGiaoCa == "YeuCauSua")
+            {
+                <MudAlert Severity="Severity.Warning" Class="mt-4">
+                    <MudText Typo="Typo.subtitle2" Class="mb-1">YÊU CẦU SỬA ĐỔI TỪ CA SAU</MudText>
+                    <MudText>Lý do: @GiaoCaModel.LyDoTraLai</MudText>
+                </MudAlert>
+            }
+
+            @* ################## VIỆC ĐÃ LÀM (NHIỀU MỤC) ################## *@
+            <MudText Typo="Typo.h6" Class="mt-4 mb-2">Báo cáo các Công việc đã hoàn thành</MudText>
+            <MudText Class="mud-text-secondary mb-2" Style="font-size: small;">Nhập các công việc đã làm/hoàn thành trong ca. (Hỗ trợ nhập bằng giọng nói 🎙️)</MudText>
+
+            <MudTable T="CompletedTaskViewModel" Items="GiaoCaModel.ViecDaLam"
+                      Dense="true" Hover="true" Bordered="true" EditTrigger="TableEditTrigger.RowClick">
+                <HeaderContent>
+                    <MudTh>Nội dung công việc đã hoàn thành</MudTh>
+                </HeaderContent>
+                <RowTemplate Context="congviec">
+                    <MudTd DataLabel="Nội dung" Class="mud-table-row-selected">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <MudText>@congviec.NoiDungHoanThanh</MudText>
+                            <MudIconButton Icon="@Icons.Material.Filled.Delete" OnClick="(() => RemoveViecDaLam(congviec))" Size="Size.Small" />
+                        </div>
+                    </MudTd>
+                </RowTemplate>
+                <RowEditingTemplate Context="congviec">
+                    <MudTd DataLabel="Nội dung">
+                        <MudTextField @bind-Value="@congviec.NoiDungHoanThanh" Placeholder="Ví dụ: Hoàn thành sản xuất 500 sản phẩm A" />
+                        <MudButton Variant="Variant.Outlined" Size="Size.Small" Color="Color.Info" Class="mt-1" OnClick="() => OnVoiceInputRequested(congviec)">
+                            <MudIcon Icon="@Icons.Material.Filled.Mic" Class="mr-1" />🎙️
+                        </MudButton>
+                    </MudTd>
+                </RowEditingTemplate>
+                <PagerContent>
+                    <MudTablePager />
+                </PagerContent>
+            </MudTable>
+            <MudButton Variant="Variant.Outlined" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.Add" Class="mt-2" OnClick="AddViecDaLam">
+                Thêm Công việc đã làm
+            </MudButton>
+
+
+            @* ################## VẤN ĐỀ TỒN ĐỌNG (ĐÃ CẬP NHẬT GIAO DIỆN NỘI DUNG) ################## *@
+            <MudText Typo="Typo.h6" Class="mt-6 mb-2">Vấn đề Tồn đọng (Chuyển giao ca sau)</MudText>
+
+            <MudTable T="VanDeTonDongViewModel" Items="GiaoCaModel.VanDeTonDong"
+                      Dense="true" Hover="true" Bordered="true" EditTrigger="TableEditTrigger.RowClick">
+                <HeaderContent>
+                    <MudTh>Nội dung tồn đọng</MudTh>
+                    <MudTh Style="width: 150px;">Độ Khẩn</MudTh>
+                </HeaderContent>
+                <RowTemplate Context="tondong">
+                    @* Sửa đổi: Chỉ làm nổi bật nội dung (text) bằng màu chữ và font-style *@
+                    <MudTd DataLabel="Nội dung">
+                        <MudText Class="@GetUrgencyTextClass(tondong.MucDoQuanTrong)">@tondong.TieuDe</MudText>
+                    </MudTd>
+
+                    <MudTd DataLabel="Độ Khẩn" Style="display: flex; align-items: center; justify-content: space-between; padding-right: 8px;">
+                        <MudChip T="string" Size="Size.Small" Color="@GetSeverityColor(tondong.MucDoQuanTrong)">@tondong.MucDoQuanTrong</MudChip>
+                        <MudIconButton Icon="@Icons.Material.Filled.Delete" OnClick="(() => RemoveTonDong(tondong))" Size="Size.Small" />
+                    </MudTd>
+                </RowTemplate>
+                <RowEditingTemplate Context="tondong">
+                    <MudTd DataLabel="Nội dung">
+                        <MudTextField @bind-Value="@tondong.TieuDe" Placeholder="Ví dụ: Máy số 7 bị lỗi chưa khởi động được" />
+                    </MudTd>
+                    <MudTd DataLabel="Mức độ Khẩn">
+                        <MudSelect @bind-Value="@tondong.MucDoQuanTrong" Dense="true">
+                            <MudSelectItem Value="@("High")">Rất Khẩn</MudSelectItem>
+                            <MudSelectItem Value="@("Normal")">Khẩn</MudSelectItem>
+                            <MudSelectItem Value="@("Low")">Bình thường</MudSelectItem>
+                        </MudSelect>
+                    </MudTd>
+                </RowEditingTemplate>
+                <PagerContent>
+                    <MudTablePager />
+                </PagerContent>
+            </MudTable>
+            <MudButton Variant="Variant.Outlined" Color="Color.Secondary" StartIcon="@Icons.Material.Filled.Add" Class="mt-2" OnClick="AddTonDong">
+                Thêm Vấn đề Tồn đọng
+            </MudButton>
+
+        </MudForm>
+    </MudCardContent>
+
+    <MudCardActions Class="d-flex justify-content-end">
+        <MudButton Variant="Variant.Outlined" Color="Color.Default" OnClick="OnSaveDraft">Lưu Nháp</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="OnSubmitGiaoCa">GỬI GIAO CA</MudButton>
+    </MudCardActions>
+</MudCard>
+
+@code {
+    MudForm Form;
+
+    // View Models (Giữ nguyên)
+    public class CompletedTaskViewModel
+    {
+        public string NoiDungHoanThanh { get; set; } = string.Empty;
+    }
+
+    public class VanDeTonDongViewModel
+    {
+        public string TieuDe { get; set; } = string.Empty;
+        public string MucDoQuanTrong { get; set; } = "Normal";
+    }
+
+    public class GiaoCaViewModel
+    {
+        public int Id { get; set; } = 123;
+        public string TenViTri { get; set; } = "Phân xưởng B (Line 3)";
+        public string TenCaGiao { get; set; } = "Ca 1 (06:00 - 14:00)";
+        public string TenNguoiGiao { get; set; } = "Nguyễn Văn A (Trưởng ca)";
+        public List<CompletedTaskViewModel> ViecDaLam { get; set; } = new List<CompletedTaskViewModel>();
+        public List<VanDeTonDongViewModel> VanDeTonDong { get; set; } = new List<VanDeTonDongViewModel>();
+        public string TrangThaiGiaoCa { get; set; } = "Draft"; // 'Draft', 'YeuCauSua', 'ChoNhanCa'
+        public string LyDoTraLai { get; set; } = "Báo cáo hoạt động chưa có con số cụ thể về sản lượng hỏng.";
+    }
+
+    private GiaoCaViewModel GiaoCaModel = new GiaoCaViewModel();
+
+
+    protected override void OnInitialized()
+    {
+        // Giả lập dữ liệu
+        GiaoCaModel.ViecDaLam.Add(new CompletedTaskViewModel { NoiDungHoanThanh = "Hoàn thành 800 sản phẩm X theo kế hoạch." });
+        GiaoCaModel.ViecDaLam.Add(new CompletedTaskViewModel { NoiDungHoanThanh = "Khắc phục xong lỗi máy số 5, đưa vào hoạt động trở lại." });
+
+        if (GiaoCaModel.TrangThaiGiaoCa == "YeuCauSua")
+        {
+            GiaoCaModel.VanDeTonDong.Add(new VanDeTonDongViewModel { TieuDe = "Cần thay dầu máy số 7", MucDoQuanTrong = "High" });
+        }
+        GiaoCaModel.VanDeTonDong.Add(new VanDeTonDongViewModel { TieuDe = "Kiểm tra lại hệ thống làm mát", MucDoQuanTrong = "Normal" });
+        GiaoCaModel.VanDeTonDong.Add(new VanDeTonDongViewModel { TieuDe = "Thay bóng đèn khu vực nghỉ trưa", MucDoQuanTrong = "Low" });
+    }
+
+    // Hàm trả về màu chip (Giữ nguyên)
+    private Color GetSeverityColor(string level) => level switch
+    {
+        "High" => Color.Error,
+        "Normal" => Color.Warning,
+        _ => Color.Info,
+    };
+
+    // Hàm mới: Trả về lớp CSS cho nội dung text theo mức độ khẩn (chỉ màu và font style)
+    private string GetUrgencyTextClass(string level) => level switch
+    {
+        // Text đỏ, đậm, in nghiêng (MudBlazor default classes)
+        "High" => "mud-error-text mud-text-weight-bold font-italic",
+        // Text cam, đậm vừa
+        "Normal" => "mud-warning-text mud-text-weight-semibold",
+        // Text xanh dương
+        "Low" => "mud-info-text",
+        _ => "",
+    };
+
+    // LOGIC CHO VIỆC ĐÃ LÀM
+    private void AddViecDaLam()
+    {
+        GiaoCaModel.ViecDaLam.Add(new CompletedTaskViewModel());
+    }
+
+    private void RemoveViecDaLam(CompletedTaskViewModel item)
+    {
+        GiaoCaModel.ViecDaLam.Remove(item);
+    }
+
+    // LOGIC CHO VẤN ĐỀ TỒN ĐỌNG
+    private void AddTonDong()
+    {
+        GiaoCaModel.VanDeTonDong.Add(new VanDeTonDongViewModel());
+    }
+
+    private void RemoveTonDong(VanDeTonDongViewModel item)
+    {
+        GiaoCaModel.VanDeTonDong.Remove(item);
+    }
+
+    private async Task OnSaveDraft()
+    {
+        GiaoCaModel.TrangThaiGiaoCa = "Draft";
+        await Task.CompletedTask;
+    }
+
+    private async Task OnSubmitGiaoCa()
+    {
+        await Form.Validate();
+        if (Form.IsValid)
+        {
+            GiaoCaModel.TrangThaiGiaoCa = "ChoNhanCa";
+            await Task.CompletedTask;
+        }
+    }
+
+    private void OnVoiceInputRequested(CompletedTaskViewModel item)
+    {
+        // Logic mô phỏng gọi API/Service để bắt đầu lắng nghe giọng nói
+        Console.WriteLine($"Yêu cầu nhập liệu giọng nói cho công việc: {item.NoiDungHoanThanh}");
+    }
+}

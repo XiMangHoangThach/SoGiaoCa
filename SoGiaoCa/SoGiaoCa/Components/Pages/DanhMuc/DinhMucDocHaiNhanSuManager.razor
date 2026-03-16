@@ -1,0 +1,97 @@
+﻿@page "/danh-muc/dinh-muc-doc-hai"
+@inherits SgcManagerBase
+@using SoGiaoCa.Application.DTOs
+@using SoGiaoCa.Application.DTOs.DinhMucDocHaiNhaSu
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using SoGiaoCa.Components.Pages.Base
+@inject IDinhMucDocHaiNhanSuService DinhMucService
+@inject IDialogService DialogService
+
+<MudTable Items="@_listData" Hover="true" Dense="true" Breakpoint="Breakpoint.Sm"
+          Loading="@_isLoading" Filter="new Func<DinhMucDocHaiNhanSuDto, bool>(FilterFunc)">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6"><b>ĐỊNH MỨC ĐỘC HẠI NHÂN SỰ</b></MudText>
+        <MudSpacer />
+        <MudTextField @bind-Value="_searchString" Placeholder="Tìm kiếm nhanh..."
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" />
+        <MudIconButton Icon="@Icons.Material.Filled.Add" Color="Color.Primary" OnClick="@(() => OpenDialog())" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh>Họ và Tên</MudTh>
+        <MudTh>Đơn vị / Chức danh</MudTh>
+        <MudTh>Mức hưởng</MudTh>
+        <MudTh>Đơn giá</MudTh>
+        <MudTh Style="text-align:right">Thao tác</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Họ và Tên"><b>@context.TenNhanSu</b></MudTd>
+        <MudTd DataLabel="Chức danh - Đơn vị "><b>@context.ChucDanhDonVi</b></MudTd>
+       
+        <MudTd DataLabel="Mức hưởng">@context.MucHuongDocHai</MudTd>
+        <MudTd DataLabel="Đơn giá">@context.DonGia?.ToString("N0")</MudTd>
+        <MudTd DataLabel="Thao tác" Style="text-align:right">
+            <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="@(() => OpenDialog(context))" />
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="@(() => HandleDelete(context.Id))" />
+        </MudTd>
+    </RowTemplate>
+</MudTable>
+
+@code {
+    private List<DinhMucDocHaiNhanSuDto> _listData = new();
+    private string _searchString = "";
+
+    protected override async Task LoadData()
+    {
+        // 1. Lấy dữ liệu ID từ DB SGC
+        var rawData = await DinhMucService.GetListAsync(_cts.Token);
+
+        // 2. MAPPING THÔNG TIN TỪ MASTER CACHE (Sử dụng biến MasterCache từ SgcManagerBase)
+        foreach (var item in rawData)
+        {
+            if (item.CaNhanId.HasValue)
+            {
+                var p = MasterCache.GetPersonFromCache(item.CaNhanId.Value);
+                if (p != null)
+                {
+                    item.TenNhanSu = p.FullName;
+                    item.ChucDanhDonVi = p.TitleName + "-" + p.OrganizationName;
+                }
+            }
+        }
+        _listData = rawData;
+    }
+
+    private async Task OpenDialog(DinhMucDocHaiNhanSuDto model = null)
+    {
+        var parameters = new DialogParameters
+        {
+            ["Model"] = model ?? new DinhMucDocHaiNhanSuDto(),
+            ["MasterCache"] = MasterCache // Truyền cache vào Form
+        };
+
+        var options = new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small };
+        var dialog = await DialogService.ShowAsync<DinhMucDocHaiNhanSuForm>("", parameters, options);
+        var result = await dialog.Result;
+
+        if (!result.Canceled)
+        {
+            // UserId lấy từ SgcManagerBase
+            await DinhMucService.SaveAsync((DinhMucDocHaiNhanSuDto)result.Data, UserId, _cts.Token);
+            await LoadData();
+        }
+    }
+
+    private async Task HandleDelete(int id)
+    {
+        var confirm = await DialogService.ShowMessageBox("XÁC NHẬN", "Xóa định mức này?", "Đồng ý", "Hủy");
+        if (confirm == true)
+        {
+            await DinhMucService.DeleteAsync(id, _cts.Token);
+            await LoadData();
+        }
+    }
+
+    private bool FilterFunc(DinhMucDocHaiNhanSuDto x) => string.IsNullOrWhiteSpace(_searchString) ||
+        (x.TenNhanSu?.Contains(_searchString, StringComparison.OrdinalIgnoreCase) ?? false);
+}

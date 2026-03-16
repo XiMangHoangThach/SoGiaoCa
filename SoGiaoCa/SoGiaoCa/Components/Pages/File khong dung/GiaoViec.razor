@@ -1,0 +1,377 @@
+﻿@page "/giaoviec"
+@using MudBlazor
+@using System.ComponentModel.DataAnnotations
+@using static GiaoViec
+
+@inject ISnackbar Snackbar
+
+<MudGrid Class="pa-4">
+    <MudItem xs="12" sm="12" md="10" Class="mx-auto">
+        <MudCard Elevation="8">
+            <MudCardHeader>
+                <CardHeaderContent>
+                    <MudText Typo="Typo.h5" Class="d-flex align-center">
+                        <MudIcon Icon="@Icons.Material.Filled.AssignmentTurnedIn" Color="@Color.Primary" Class="mr-2" />
+                        CHẤM CÔNG VÀ XÁC NHẬN CA TRỰC
+                    </MudText>
+                    <MudText Typo="Typo.subtitle2" Color="@Color.Secondary">Ca: @TenCaHienTai - Ngày: @DateTime.Today.ToString("dd/MM/yyyy")</MudText>
+                </CardHeaderContent>
+            </MudCardHeader>
+
+            <MudCardContent>
+
+                <MudText Typo="Typo.subtitle1" Class="mb-3">Thêm Nhân sự Thay ca</MudText>
+                <MudSelect T="NhanSuViewModel" Label="Chọn Nhân sự đi làm thay"
+                           ValueChanged="AddNhanSuThayCa"
+                           Variant="Variant.Outlined" Class="mb-4"
+                           AdornmentIcon="@Icons.Material.Filled.GroupAdd">
+                    @foreach (var ns in DanhSachNhanSuKhac.Where(ns => !CurrentAttendanceList.Any(att => att.Person.Id == ns.Id)))
+                    {
+                        <MudSelectItem Value="ns">@ns.HoTen (@ns.CaMacDinh)</MudSelectItem>
+                    }
+                </MudSelect>
+
+                <MudDivider Class="my-4" />
+
+                <MudText Typo="Typo.subtitle1" Class="mb-3">Danh sách Nhân sự Trực ca (@CurrentAttendanceList.Count người)</MudText>
+
+                <MudTable Items="@CurrentAttendanceList" Dense="true" Hover="true" Breakpoint="Breakpoint.Sm" Class="rounded-lg">
+                    <HeaderContent>
+                        <MudTh>#</MudTh>
+                        <MudTh>Tên Nhân sự</MudTh>
+                        <MudTh Style="min-width: 280px;">Công Việc/Nhiệm Vụ</MudTh>
+                        <MudTh>Loại Công & Thời Gian</MudTh>
+                        <MudTh>Ăn Ca</MudTh>
+                        <MudTh>Hành động</MudTh>
+                    </HeaderContent>
+                    <RowTemplate>
+                        <MudTd DataLabel="#">@(CurrentAttendanceList.IndexOf(context) + 1)</MudTd>
+                        <MudTd DataLabel="Tên Nhân sự">
+                            <MudText Typo="Typo.body2">@context.Person.HoTen</MudText>
+                            @if (context.IsThayCa)
+                            {
+                                <MudChip T="string" Size="Size.Small" Color="@Color.Warning">Thay ca</MudChip>
+                            }
+                        </MudTd>
+
+                        <MudTd DataLabel="Công Việc" Style="min-width: 280px;">
+
+                            <MudText Typo="Typo.subtitle2" Color="@Color.Secondary">Công việc giao thêm:</MudText>
+
+                            <MudStack Row="false" Spacing="1" Class="mt-1 mb-2">
+                                @foreach (var job in context.NhiemVuList.Where(j => !j.IsBatBuoc).ToList())
+                                {
+                                    <MudChip T="string" Size="Size.Small" Color="@Color.Secondary" Style="width: fit-content;"
+                                             DeleteIcon="@Icons.Material.Filled.Cancel"
+                                             OnDelete="@(() => RemoveJob(context, job))">
+                                        @* Chỉ cho phép xóa công việc tùy chỉnh *@
+                                        @job.TenNhiemVu
+                                    </MudChip>
+                                }
+
+                                <div class="d-flex align-center">
+                                    <MudTextField T="string" @bind-Value="context.NewJobInput"
+                                                  Placeholder="Thêm nhiệm vụ tùy chỉnh..."
+                                                  Variant="@Variant.Text" Margin="@Margin.Dense"
+                                                  OnKeyDown="@((e) => AddCustomJobOnEnter(e, context))" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Add" Size="@Size.Small"
+                                                   Color="@Color.Success"
+                                                   OnClick="@(() => AddCustomJob(context))" />
+                                </div>
+                            </MudStack>
+
+                            <MudDivider Class="my-2" />
+
+                            <MudExpansionPanel Class="mud-elevation-0 pa-0">
+
+                                <TitleContent>
+                                    <MudText Typo="Typo.body2">
+                                        Danh sách Nhiệm vụ Mặc định
+                                        <MudChip T="string" Size="@Size.Small" Color="@Color.Primary" Class="ml-2">
+                                            @context.NhiemVuList.Count(j => j.IsBatBuoc) Bắt buộc
+                                        </MudChip>
+                                    </MudText>
+                                </TitleContent>
+
+                                <ChildContent>
+                                    <MudStack Row="false" Spacing="1" Class="mt-2">
+                                        @foreach (var job in context.NhiemVuList.Where(j => j.IsBatBuoc).ToList())
+                                        {
+                                            <MudChip T="string" Size="Size.Small" Color="@Color.Primary" Style="width: fit-content;"
+                                                     DeleteIcon="@Icons.Material.Filled.Lock">
+                                                @* Không có OnDelete *@
+                                                @job.TenNhiemVu
+                                            </MudChip>
+                                        }
+                                    </MudStack>
+                                </ChildContent>
+                            </MudExpansionPanel>
+                        </MudTd>
+
+                        <MudTd DataLabel="Loại Công" Style="min-width: 180px;">
+                            <MudSelect T="string" @bind-Value="context.LoaiCong"
+                                       Variant="@Variant.Text"
+                                       AdornmentIcon="@Icons.Material.Filled.Work"
+                                       Immediate="true">
+                                @foreach (var lc in DanhSachLoaiCong)
+                                {
+                                    <MudSelectItem Value="lc">@lc</MudSelectItem>
+                                }
+                            </MudSelect>
+
+                            @if (context.ThoiGianCham.HasValue)
+                            {
+                                <MudChip T="string" Size="Size.Small" Color="@Color.Success" Class="mt-1">
+                                    @context.ThoiGianCham.Value.ToString("HH:mm") - Đã chấm
+                                </MudChip>
+                            }
+                            else
+                            {
+                                <MudButton Size="Size.Small" Variant="@Variant.Outlined" Color="@Color.Primary"
+                                           OnClick="@(() => SubmitAttendance(context))" Class="mt-1">
+                                    CHẤM CÔNG
+                                </MudButton>
+                            }
+                        </MudTd>
+
+                        <MudTd DataLabel="Ăn Ca">
+                            <MudCheckBox T="bool" @bind-Checked="@context.IsDangKyAnCa"
+                                         Size="@Size.Small" Color="@Color.Warning" />
+                        </MudTd>
+
+                        <MudTd DataLabel="Hành động">
+                            @if (context.IsThayCa)
+                            {
+                                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="@Size.Small"
+                                               Color="@Color.Error" OnClick="@(() => RemoveNhanSu(context))" />
+                            }
+                            else
+                            {
+                                <MudIcon Icon="@Icons.Material.Filled.Lock" Size="@Size.Small" Title="Không thể xóa người trực mặc định" />
+                            }
+                        </MudTd>
+                    </RowTemplate>
+                </MudTable>
+
+            </MudCardContent>
+
+            <MudCardActions Class="d-flex justify-end pa-4">
+                <MudButton Variant="@Variant.Text" Color="@Color.Secondary">HỦY/ĐÓNG</MudButton>
+                <MudButton Variant="@Variant.Filled" Color="@Color.Primary" OnClick="SaveAllAttendance" Disabled="@_processing">
+                    @if (_processing)
+                    {
+                        <span><MudProgressCircular Class="mr-1" Size="Size.Small" Indeterminate="true" />Đang lưu...</span>
+                    }
+                    else
+                    {
+                        <span>LƯU TẤT CẢ DỮ LIỆU</span>
+                    }
+                </MudButton>
+            </MudCardActions>
+        </MudCard>
+    </MudItem>
+</MudGrid>
+
+@code {
+    // --- FORM STATE & MOCK DATA ---
+    private bool _processing = false;
+    private string TenCaHienTai = "CA2 (14:00 - 22:00)";
+
+    private List<string> DanhSachLoaiCong = new() { "Công Ca (8h)", "Công Làm Thêm (4h)", "Công Nghỉ Phép", "Công Nghỉ Bù", "Nghỉ không lương" };
+    private List<AttendanceRecordViewModel> CurrentAttendanceList = new();
+
+    private List<NhanSuViewModel> DanhSachNhanSuKhac = new()
+    {
+        new NhanSuViewModel { Id = 10, HoTen = "Lê Văn E", CaMacDinh = "CA1" },
+        new NhanSuViewModel { Id = 11, HoTen = "Phan Thị F", CaMacDinh = "Hành chính" },
+        new NhanSuViewModel { Id = 12, HoTen = "Trịnh Xuân G", CaMacDinh = "CA3" },
+    };
+
+    // --- VIEW MODELS ---
+    public class NhanSuViewModel
+    {
+        public int Id { get; set; }
+        public string HoTen { get; set; }
+        public string CaMacDinh { get; set; }
+    }
+
+    public class NhiemVuItem
+    {
+        public Guid Id { get; set; } = Guid.NewGuid();
+        public string TenNhiemVu { get; set; }
+        public bool IsBatBuoc { get; set; } // true: Mặc định/Bắt buộc; false: Tùy chỉnh/Giao thêm
+    }
+
+    public class AttendanceRecordViewModel
+    {
+        public NhanSuViewModel Person { get; set; }
+        public List<NhiemVuItem> NhiemVuList { get; set; } = new();
+        public string NewJobInput { get; set; }
+        public string LoaiCong { get; set; } = "Công Ca (8h)";
+        public DateTime? ThoiGianCham { get; set; }
+        public bool IsDangKyAnCa { get; set; }
+        public bool IsThayCa { get; set; }
+    }
+
+    // --- LOGIC XỬ LÝ ---
+
+    protected override void OnInitialized()
+    {
+        // 1. Dữ liệu mặc định (Gán Nhiệm vụ BAN ĐẦU)
+        CurrentAttendanceList.AddRange(new List<AttendanceRecordViewModel>
+        {
+            new AttendanceRecordViewModel {
+                Person = new NhanSuViewModel { Id = 1, HoTen = "Trần Văn A (Trưởng ca)", CaMacDinh = "CA2" },
+                IsDangKyAnCa = true,
+                NhiemVuList = new List<NhiemVuItem>
+                {
+                    new NhiemVuItem { TenNhiemVu = "Kiểm tra an toàn định kỳ", IsBatBuoc = true },
+                    new NhiemVuItem { TenNhiemVu = "Báo cáo sản lượng ca", IsBatBuoc = true },
+                }
+            },
+            new AttendanceRecordViewModel {
+                Person = new NhanSuViewModel { Id = 2, HoTen = "Nguyễn Thị B", CaMacDinh = "CA2" },
+                IsDangKyAnCa = true,
+                NhiemVuList = new List<NhiemVuItem>
+                {
+                    new NhiemVuItem { TenNhiemVu = "Vận hành Khu Vực A", IsBatBuoc = true },
+                    new NhiemVuItem { TenNhiemVu = "Kiểm tra chất lượng mẫu", IsBatBuoc = false }, // Công việc tùy chọn ban đầu
+                }
+            },
+            new AttendanceRecordViewModel {
+                Person = new NhanSuViewModel { Id = 3, HoTen = "Đinh Văn C", CaMacDinh = "CA2" },
+                IsDangKyAnCa = false,
+                NhiemVuList = new List<NhiemVuItem>
+                {
+                    new NhiemVuItem { TenNhiemVu = "Bảo trì Dây chuyền X", IsBatBuoc = true },
+                }
+            },
+        });
+    }
+
+    // --- LOGIC THÊM/BỚT CÔNG VIỆC TÙY CHỈNH ---
+
+    private void AddCustomJob(AttendanceRecordViewModel record)
+    {
+        if (!string.IsNullOrWhiteSpace(record.NewJobInput))
+        {
+            if (record.NhiemVuList.Any(j => j.TenNhiemVu.Equals(record.NewJobInput.Trim(), StringComparison.OrdinalIgnoreCase)))
+            {
+                Snackbar.Add("Công việc này đã có trong danh sách.", Severity.Warning);
+                return;
+            }
+
+            // Công việc tùy chỉnh luôn có IsBatBuoc = false
+            var newJob = new NhiemVuItem { TenNhiemVu = record.NewJobInput.Trim(), IsBatBuoc = false };
+            record.NhiemVuList.Add(newJob);
+            record.NewJobInput = string.Empty;
+
+            Snackbar.Add($"Đã thêm nhiệm vụ tùy chỉnh cho {record.Person.HoTen}.", Severity.Info);
+        }
+    }
+
+    private void AddCustomJobOnEnter(KeyboardEventArgs e, AttendanceRecordViewModel record)
+    {
+        if (e.Key == "Enter")
+        {
+            AddCustomJob(record);
+        }
+    }
+
+    private void RemoveJob(AttendanceRecordViewModel record, NhiemVuItem job)
+    {
+        if (job.IsBatBuoc)
+        {
+            Snackbar.Add("Không thể xóa công việc bắt buộc của ca trực.", Severity.Error);
+        }
+        else
+        {
+            record.NhiemVuList.Remove(job);
+            Snackbar.Add($"Đã xóa nhiệm vụ '{job.TenNhiemVu}'", Severity.Warning);
+        }
+    }
+
+
+    // --- HÀNH ĐỘNG CHẤM CÔNG ---
+
+    private void SubmitAttendance(AttendanceRecordViewModel record)
+    {
+        record.ThoiGianCham = DateTime.Now;
+        Snackbar.Add($"Đã chấm **{record.LoaiCong}** cho {record.Person.HoTen} lúc {record.ThoiGianCham.Value:HH:mm}.", Severity.Success);
+    }
+
+    // --- HÀNH ĐỘNG THÊM/BỚT NHÂN SỰ ---
+
+    private void AddNhanSuThayCa(NhanSuViewModel newPerson)
+    {
+        if (newPerson != null)
+        {
+            if (CurrentAttendanceList.Any(att => att.Person.Id == newPerson.Id))
+            {
+                Snackbar.Add($"{newPerson.HoTen} đã có mặt trong danh sách.", Severity.Warning);
+                return;
+            }
+
+            var newRecord = new AttendanceRecordViewModel
+            {
+                Person = newPerson,
+                NhiemVuList = new List<NhiemVuItem>
+                {
+                    new NhiemVuItem { TenNhiemVu = "Hỗ trợ theo chỉ đạo Trưởng ca", IsBatBuoc = false } // Gán nhiệm vụ tùy chỉnh mặc định
+                },
+                IsDangKyAnCa = false,
+                IsThayCa = true,
+                LoaiCong = "Công Ca (8h)"
+            };
+
+            CurrentAttendanceList.Add(newRecord);
+            Snackbar.Add($"Đã thêm {newPerson.HoTen} (Thay ca) vào danh sách.", Severity.Success);
+        }
+    }
+
+    private void RemoveNhanSu(AttendanceRecordViewModel record)
+    {
+        if (record.IsThayCa)
+        {
+            CurrentAttendanceList.Remove(record);
+            Snackbar.Add($"Đã loại bỏ {record.Person.HoTen} khỏi danh sách ca trực.", Severity.Warning);
+        }
+        else
+        {
+            Snackbar.Add("Không thể xóa nhân sự thuộc lịch trực mặc định.", Severity.Error);
+        }
+    }
+
+    // --- LƯU DỮ LIỆU TỔNG THỂ ---
+
+    private async Task SaveAllAttendance()
+    {
+        _processing = true;
+        StateHasChanged();
+
+        if (CurrentAttendanceList.Any(r => !r.ThoiGianCham.HasValue))
+        {
+            Snackbar.Add("Vui lòng chấm công cho tất cả nhân sự trước khi lưu.", Severity.Error);
+            _processing = false;
+            return;
+        }
+
+        // 1. Chuẩn bị dữ liệu để gửi đi
+        var recordsToSave = CurrentAttendanceList.Select(r => new
+        {
+            PersonId = r.Person.Id,
+            AttendanceTime = r.ThoiGianCham,
+            WorkType = r.LoaiCong,
+            IsMealRegistered = r.IsDangKyAnCa,
+            IsSubstitute = r.IsThayCa,
+            // Chuyển danh sách nhiệm vụ thành chuỗi hoặc đối tượng JSON để lưu
+            JobAssignmentSummary = string.Join("; ", r.NhiemVuList.Select(j => j.TenNhiemVu + (j.IsBatBuoc ? " (BB)" : "")))
+        }).ToList();
+
+        // 2. GIẢ LẬP GỌI API LƯU DỮ LIỆU
+        await Task.Delay(1500);
+
+        _processing = false;
+        Snackbar.Add($"Đã lưu thành công dữ liệu chấm công và ăn ca của {recordsToSave.Count} nhân sự.", Severity.Success);
+    }
+}

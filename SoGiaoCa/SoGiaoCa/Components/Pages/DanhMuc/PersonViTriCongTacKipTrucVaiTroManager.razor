@@ -1,0 +1,158 @@
+﻿@page "/danh-muc/personvitricongtacvaitro"
+@using MudBlazor
+@using SoGiaoCa.Application.DTOs.PersonViTriCongTacKipTrucVaiTro
+@using SoGiaoCa.Application.Interfaces.Services
+@inherits SoGiaoCa.Components.Pages.Base.SgcManagerBase
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+    <MudTable Items="@_items"
+              Loading="@_isLoading"
+              Dense="true"
+              Hover="true"
+              Bordered="true"
+              Striped="true"
+              Filter="new Func<PersonViTriCongTacKipTrucVaiTroViewModel, bool>(FilterFunc)"
+              Elevation="4">
+        <ToolBarContent>
+            <MudText Typo="Typo.h6" Color="Color.Primary">QUẢN LÝ PHÂN QUYỀN VỊ TRÍ - KÍP TRỰC</MudText>
+            <MudSpacer />
+            <MudTextField @bind-Value="_searchString"
+                          Placeholder="Tìm tên nhân viên, vị trí, kíp..."
+                          Adornment="Adornment.Start"
+                          AdornmentIcon="@Icons.Material.Filled.Search"
+                          IconSize="Size.Medium"
+                          Class="mt-0"
+                          Clearable="true" />
+            <MudButton Variant="Variant.Filled"
+                       Color="Color.Primary"
+                       OnClick="@(() => OnEdit(0))"
+                       StartIcon="@Icons.Material.Filled.Add"
+                       Class="ml-4">Thêm mới</MudButton>
+        </ToolBarContent>
+        <HeaderContent>
+            <MudTh><MudTableSortLabel SortBy="new Func<PersonViTriCongTacKipTrucVaiTroViewModel, object>(x => x.TenNhanVien ?? string.Empty)">Nhân viên</MudTableSortLabel></MudTh>
+            <MudTh>Đơn vị</MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<PersonViTriCongTacKipTrucVaiTroViewModel, object>(x => x.TenKip ?? string.Empty)">Kíp trực</MudTableSortLabel></MudTh>
+            <MudTh>Vị trí</MudTh>
+            <MudTh>Vai trò</MudTh>
+            <MudTh>Độ ưu tiên</MudTh>
+            <MudTh Style="text-align:right">Thao tác</MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Nhân viên">
+                <MudText Typo="Typo.body2" Style="font-weight: 500">@context.TenNhanVien</MudText>
+            </MudTd>
+            <MudTd DataLabel="Đơn vị">@context.TenDonVi</MudTd>
+            <MudTd DataLabel="Kíp trực">
+                <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Text">@context.TenKip</MudChip>
+            </MudTd>
+            <MudTd DataLabel="Vị trí">@context.TenViTri</MudTd>
+            <MudTd DataLabel="Vai trò">@context.TenVaiTro</MudTd>
+            <MudTd DataLabel="Ưu tiên">@context.DoUuTien</MudTd>
+            <MudTd DataLabel="Thao tác" Style="text-align:right">
+                <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                               Color="Color.Info"
+                               OnClick="@(() => OnEdit(context.Id))"
+                               Size="Size.Small" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                               Color="Color.Error"
+                               OnClick="@(() => ConfirmDelete(context.Id, context.TenNhanVien))"
+                               Size="Size.Small" />
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager InfoFormat="{first_item}-{last_item} của {all_items}" />
+        </PagerContent>
+    </MudTable>
+</MudContainer>
+
+@code {
+    [Inject] private IPersonViTriCongTacKipTrucVaiTroService Service { get; set; } = default!;
+    [Inject] private IDialogService DialogService { get; set; } = default!;
+
+    private List<PersonViTriCongTacKipTrucVaiTroViewModel> _items = new();
+    private string _searchString = "";
+
+    // LoadData() được tự động gọi nhờ logic trong SgcManagerBase
+    protected override async Task LoadData()
+    {
+        try
+        {
+            _items = await Service.GetAllAsync();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add($"Lỗi tải dữ liệu: {ex.Message}", Severity.Error);
+        }
+    }
+
+    private async Task OnEdit(int id)
+    {
+        PersonViTriCongTacKipTrucVaiTroFormModel formModel;
+
+        if (id == 0)
+        {
+            formModel = new PersonViTriCongTacKipTrucVaiTroFormModel();
+        }
+        else
+        {
+            var result = await Service.GetByIdForEditAsync(id);
+            if (result == null)
+            {
+                Snackbar.Add("Không tìm thấy dữ liệu", Severity.Warning);
+                return;
+            }
+            formModel = result;
+        }
+
+        var parameters = new DialogParameters { ["Model"] = formModel };
+
+        // SỬA LỖI: Sử dụng BackdropClick thay cho DisableBackdropClick
+        var options = new DialogOptions
+        {
+            CloseButton = true,
+            MaxWidth = MaxWidth.Small,
+            FullWidth = true,
+            BackdropClick = false
+        };
+
+        var dialog = await DialogService.ShowAsync<PersonViTriCongTacKipTrucVaiTroForm>(
+            id == 0 ? "Thêm mới phân quyền" : "Cập nhật phân quyền",
+            parameters,
+            options);
+
+        var resultDialog = await dialog.Result;
+
+        // Nếu Dialog đóng bằng Ok (Lưu thành công) thì nạp lại dữ liệu
+        if (!resultDialog.Canceled)
+        {
+            await LoadData();
+        }
+    }
+
+    private async Task ConfirmDelete(int id, string tenNhanVien)
+    {
+        var result = await DialogService.ShowMessageBox(
+            "Xác nhận xóa",
+            $"Bạn có chắc chắn muốn xóa phân quyền của nhân viên {tenNhanVien}?",
+            yesText: "Xóa ngay",
+            cancelText: "Hủy bỏ");
+
+        if (result == true)
+        {
+            // UserId được lấy từ SgcManagerBase (protected nên Manager truy cập được)
+            await Service.SoftDeleteAsync(id, UserId);
+            Snackbar.Add("Đã xóa phân quyền thành công", Severity.Success);
+            await LoadData();
+        }
+    }
+
+    private bool FilterFunc(PersonViTriCongTacKipTrucVaiTroViewModel x)
+    {
+        if (string.IsNullOrWhiteSpace(_searchString)) return true;
+
+        // Tìm kiếm tổng hợp trên nhiều cột
+        var searchContent = $"{x.TenNhanVien} {x.TenViTri} {x.TenKip} {x.TenDonVi} {x.TenVaiTro}";
+        return searchContent.Contains(_searchString, StringComparison.OrdinalIgnoreCase);
+    }
+}

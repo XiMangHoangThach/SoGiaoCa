@@ -1,0 +1,720 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\layout\\mainlayout.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\layout\\mainlayout.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\danhmuc\\vitricongtacmanager.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\danhmuc\\vitricongtacmanager.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\application\\services\\vitricongtacservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\application\\services\\vitricongtacservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\application\\mappers\\mappingprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\application\\mappers\\mappingprofile.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\infrastructure\\migrations\\sgcdbcontextmodelsnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\infrastructure\\migrations\\sgcdbcontextmodelsnapshot.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\infrastructure\\migrations\\20251107094559_initialcreatedata.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\infrastructure\\migrations\\20251107094559_initialcreatedata.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\application\\interfaces\\repositories\\ivitricongtacrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\application\\interfaces\\repositories\\ivitricongtacrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\infrastructure\\repositories\\vitricongtacrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\infrastructure\\repositories\\vitricongtacrepository.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\application\\interfaces\\services\\ivitricongtacservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\application\\interfaces\\services\\ivitricongtacservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\infrastructure\\data\\sgcdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\infrastructure\\data\\sgcdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\domain\\entities\\entities.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\domain\\entities\\entities.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\infrastructure\\di\\infrastructureserviceextensions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\infrastructure\\di\\infrastructureserviceextensions.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\appsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\application\\dtos\\vitricongtac\\vitricongtacformmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\application\\dtos\\vitricongtac\\vitricongtacformmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\application\\dtos\\common\\baseresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\application\\dtos\\common\\baseresponse.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\layout\\navmenu.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\layout\\navmenu.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\application\\dtos\\vitricongtac\\vitricongtacviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\application\\dtos\\vitricongtac\\vitricongtacviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\nhancaformmoi.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\nhancaformmoi.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\sogiaoca.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\sogiaoca.csproj||{FA3CD31E-987B-443A-9B81-186104E8DAC1}|"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Migrations\\20251107094559_InitialCreateData.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:SoGiaoCa\\Migrations\\20251107094559_InitialCreateData.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\properties\\launchsettings.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\sogiaoviecchotruongca.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\sogiaoviecchotruongca.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\nhancaform.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\nhancaform.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\giaocaform.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\giaocaform.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\nhanvien.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\nhanvien.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\chamcongtoanxuong.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\chamcongtoanxuong.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\file khong dung\\sgc.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\file khong dung\\sgc.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\file khong dung\\sogiaocamoi.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\file khong dung\\sogiaocamoi.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\home.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\home.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\file khong dung\\giaoviecchamconganca.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\file khong dung\\giaoviecchamconganca.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\file khong dung\\giaoviecanca.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\file khong dung\\giaoviecanca.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\file khong dung\\giaoviec.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\file khong dung\\giaoviec.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\logout.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\logout.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\pages\\login.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\pages\\login.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\layout\\navmenu.razor.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\layout\\navmenu.razor.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\routes.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\routes.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\app.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\app.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\_imports.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\_imports.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|e:\\maymoidata\\onedrive\\onedrive - vicemht\\2025\\5. ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\sogiaoca\\sogiaoca\\components\\layout\\mainlayout.razor.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}",
+      "RelativeMoniker": "D:0:0:{2E0163F1-B8C4-4365-8000-7A0598E391EE}|SoGiaoCa\\SoGiaoCa.csproj|solutionrelative:sogiaoca\\components\\layout\\mainlayout.razor.css||{A5401142-F49D-43DB-90B1-F57BA349E55C}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 259,
+          "SelectedChildIndex": 3,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "MappingProfile.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\Mappers\\MappingProfile.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Application\\Mappers\\MappingProfile.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\Mappers\\MappingProfile.cs",
+              "RelativeToolTip": "SoGiaoCa\\Application\\Mappers\\MappingProfile.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABsAAAAeAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-12T02:47:26.821Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "ViTriCongTacService.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\Services\\ViTriCongTacService.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Application\\Services\\ViTriCongTacService.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\Services\\ViTriCongTacService.cs",
+              "RelativeToolTip": "SoGiaoCa\\Application\\Services\\ViTriCongTacService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-12T00:41:19.589Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "20251107094559_InitialCreateData.Designer.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Infrastructure\\Migrations\\20251107094559_InitialCreateData.Designer.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Infrastructure\\Migrations\\20251107094559_InitialCreateData.Designer.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Infrastructure\\Migrations\\20251107094559_InitialCreateData.Designer.cs",
+              "RelativeToolTip": "SoGiaoCa\\Infrastructure\\Migrations\\20251107094559_InitialCreateData.Designer.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAlAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-12T03:25:30.108Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "MainLayout.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Layout\\MainLayout.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Layout\\MainLayout.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Layout\\MainLayout.razor*",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Layout\\MainLayout.razor*",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAABMAAAAVAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-08T07:48:26.177Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "ViTriCongTacManager.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\DanhMuc\\ViTriCongTacManager.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\DanhMuc\\ViTriCongTacManager.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\DanhMuc\\ViTriCongTacManager.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\DanhMuc\\ViTriCongTacManager.razor",
+              "ViewState": "AgIAAFYAAAAAAAAAAAAvwFgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-11-11T08:59:33.925Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Program.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Program.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Program.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Program.cs",
+              "RelativeToolTip": "SoGiaoCa\\Program.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-08T07:52:59.35Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "SGCDbContextModelSnapshot.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Infrastructure\\Migrations\\SGCDbContextModelSnapshot.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Infrastructure\\Migrations\\SGCDbContextModelSnapshot.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Infrastructure\\Migrations\\SGCDbContextModelSnapshot.cs",
+              "RelativeToolTip": "SoGiaoCa\\Infrastructure\\Migrations\\SGCDbContextModelSnapshot.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAAaAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-12T03:25:56.71Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "IViTriCongTacRepository.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\Interfaces\\Repositories\\IViTriCongTacRepository.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Application\\Interfaces\\Repositories\\IViTriCongTacRepository.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\Interfaces\\Repositories\\IViTriCongTacRepository.cs",
+              "RelativeToolTip": "SoGiaoCa\\Application\\Interfaces\\Repositories\\IViTriCongTacRepository.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAA8AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-11T08:58:06.272Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 9,
+              "Title": "IViTriCongTacService.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\Interfaces\\Services\\IViTriCongTacService.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Application\\Interfaces\\Services\\IViTriCongTacService.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\Interfaces\\Services\\IViTriCongTacService.cs",
+              "RelativeToolTip": "SoGiaoCa\\Application\\Interfaces\\Services\\IViTriCongTacService.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-12T02:44:14.614Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
+              "Title": "ViTriCongTacRepository.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Infrastructure\\Repositories\\ViTriCongTacRepository.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Infrastructure\\Repositories\\ViTriCongTacRepository.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Infrastructure\\Repositories\\ViTriCongTacRepository.cs",
+              "RelativeToolTip": "SoGiaoCa\\Infrastructure\\Repositories\\ViTriCongTacRepository.cs",
+              "ViewState": "AgIAAAsAAAAAAAAAAAAxwAsAAAA7AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-12T02:50:29.439Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 10,
+              "Title": "SGCDbContext.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Infrastructure\\Data\\SGCDbContext.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Infrastructure\\Data\\SGCDbContext.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Infrastructure\\Data\\SGCDbContext.cs",
+              "RelativeToolTip": "SoGiaoCa\\Infrastructure\\Data\\SGCDbContext.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAQAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-07T09:12:31.275Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 11,
+              "Title": "Entities.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Domain\\Entities\\Entities.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Domain\\Entities\\Entities.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Domain\\Entities\\Entities.cs",
+              "RelativeToolTip": "SoGiaoCa\\Domain\\Entities\\Entities.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-10-14T03:27:22.261Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "InfrastructureServiceExtensions.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Infrastructure\\DI\\InfrastructureServiceExtensions.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Infrastructure\\DI\\InfrastructureServiceExtensions.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Infrastructure\\DI\\InfrastructureServiceExtensions.cs",
+              "RelativeToolTip": "SoGiaoCa\\Infrastructure\\DI\\InfrastructureServiceExtensions.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-12T02:51:18.27Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "BaseResponse.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\DTOs\\Common\\BaseResponse.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Application\\DTOs\\Common\\BaseResponse.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\DTOs\\Common\\BaseResponse.cs",
+              "RelativeToolTip": "SoGiaoCa\\Application\\DTOs\\Common\\BaseResponse.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-12T02:40:24.003Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
+              "Title": "ViTriCongTacFormModel.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\DTOs\\ViTriCongTac\\ViTriCongTacFormModel.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Application\\DTOs\\ViTriCongTac\\ViTriCongTacFormModel.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\DTOs\\ViTriCongTac\\ViTriCongTacFormModel.cs",
+              "RelativeToolTip": "SoGiaoCa\\Application\\DTOs\\ViTriCongTac\\ViTriCongTacFormModel.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAIAAAAwAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-11T08:56:40.651Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 13,
+              "Title": "appsettings.json",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\appsettings.json",
+              "RelativeDocumentMoniker": "SoGiaoCa\\appsettings.json",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\appsettings.json",
+              "RelativeToolTip": "SoGiaoCa\\appsettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAEAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-10-08T08:20:56.231Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 16,
+              "Title": "NavMenu.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Layout\\NavMenu.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Layout\\NavMenu.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Layout\\NavMenu.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Layout\\NavMenu.razor",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAABgAAAA/AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-08T09:13:48.529Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 23,
+              "Title": "NhanCaForm.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\NhanCaForm.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\NhanCaForm.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\NhanCaForm.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\NhanCaForm.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-15T04:22:20.14Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 25,
+              "Title": "NhanVien.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\NhanVien.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\NhanVien.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\NhanVien.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\NhanVien.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-11-06T02:57:06.064Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
+              "Title": "ViTriCongTacViewModel.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\DTOs\\ViTriCongTac\\ViTriCongTacViewModel.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Application\\DTOs\\ViTriCongTac\\ViTriCongTacViewModel.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Application\\DTOs\\ViTriCongTac\\ViTriCongTacViewModel.cs",
+              "RelativeToolTip": "SoGiaoCa\\Application\\DTOs\\ViTriCongTac\\ViTriCongTacViewModel.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAgAAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-11T08:57:24.72Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 21,
+              "Title": "launchSettings.json",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Properties\\launchSettings.json",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Properties\\launchSettings.json",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Properties\\launchSettings.json",
+              "RelativeToolTip": "SoGiaoCa\\Properties\\launchSettings.json",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
+              "WhenOpened": "2025-11-07T09:01:21.984Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 22,
+              "Title": "SoGiaoViecChoTruongCa.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\SoGiaoViecChoTruongCa.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\SoGiaoViecChoTruongCa.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\SoGiaoViecChoTruongCa.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\SoGiaoViecChoTruongCa.razor",
+              "ViewState": "AgIAAMUBAAAAAAAAAAAvwN8BAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-15T03:56:55.664Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "NhanCaFormMoi.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\NhanCaFormMoi.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\NhanCaFormMoi.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\NhanCaFormMoi.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\NhanCaFormMoi.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABIAAAAqAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-11-05T08:15:34.605Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 19,
+              "Title": "SoGiaoCa.csproj",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\SoGiaoCa.csproj",
+              "RelativeDocumentMoniker": "SoGiaoCa\\SoGiaoCa.csproj",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\SoGiaoCa.csproj",
+              "RelativeToolTip": "SoGiaoCa\\SoGiaoCa.csproj",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA0AAAAoAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
+              "WhenOpened": "2025-11-11T07:53:03.948Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 20,
+              "Title": "20251107094559_InitialCreateData.cs",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Migrations\\20251107094559_InitialCreateData.cs",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Migrations\\20251107094559_InitialCreateData.cs",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Migrations\\20251107094559_InitialCreateData.cs",
+              "RelativeToolTip": "SoGiaoCa\\Migrations\\20251107094559_InitialCreateData.cs",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-11-07T09:45:59.652Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 31,
+              "Title": "GiaoViecAnCa.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\File khong dung\\GiaoViecAnCa.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\File khong dung\\GiaoViecAnCa.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\File khong dung\\GiaoViecAnCa.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\File khong dung\\GiaoViecAnCa.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAIAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-14T07:34:40.877Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 24,
+              "Title": "GiaoCaForm.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\GiaoCaForm.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\GiaoCaForm.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\GiaoCaForm.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\GiaoCaForm.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAAANAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-15T04:18:40.934Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 26,
+              "Title": "ChamCongToanXuong.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\ChamCongToanXuong.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\ChamCongToanXuong.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\ChamCongToanXuong.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\ChamCongToanXuong.razor",
+              "ViewState": "AgIAACgAAAAAAAAAAAAmwDcAAAAaAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-11-05T08:39:40.667Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 30,
+              "Title": "GiaoViecChamCongAnCa.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\File khong dung\\GiaoViecChamCongAnCa.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\File khong dung\\GiaoViecChamCongAnCa.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\File khong dung\\GiaoViecChamCongAnCa.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\File khong dung\\GiaoViecChamCongAnCa.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAbAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-15T03:47:10.731Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 28,
+              "Title": "SoGiaoCaMoi.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\File khong dung\\SoGiaoCaMoi.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\File khong dung\\SoGiaoCaMoi.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\File khong dung\\SoGiaoCaMoi.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\File khong dung\\SoGiaoCaMoi.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAHIAAABMAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-15T03:38:48.621Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 29,
+              "Title": "Home.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\Home.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\Home.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\Home.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\Home.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABcAAABGAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-08T07:55:34.507Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 27,
+              "Title": "SGC.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\File khong dung\\SGC.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\File khong dung\\SGC.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\File khong dung\\SGC.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\File khong dung\\SGC.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAsAAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-14T04:21:58.802Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 32,
+              "Title": "GiaoViec.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\File khong dung\\GiaoViec.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\File khong dung\\GiaoViec.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\File khong dung\\GiaoViec.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\File khong dung\\GiaoViec.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAcAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-14T07:09:19.758Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 33,
+              "Title": "Logout.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\Logout.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\Logout.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\Logout.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\Logout.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-08T07:55:38.051Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 34,
+              "Title": "Login.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\Login.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Pages\\Login.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Pages\\Login.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Pages\\Login.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-08T07:55:36.83Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 39,
+              "Title": "MainLayout.razor.css",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Layout\\MainLayout.razor.css",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Layout\\MainLayout.razor.css",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Layout\\MainLayout.razor.css",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Layout\\MainLayout.razor.css",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAGAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2025-10-08T08:00:15.217Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 37,
+              "Title": "App.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\App.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\App.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\App.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\App.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-08T07:57:51.874Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 38,
+              "Title": "_Imports.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\_Imports.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\_Imports.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\_Imports.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\_Imports.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAoAAAAHAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-08T07:56:23.996Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 35,
+              "Title": "NavMenu.razor.css",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Layout\\NavMenu.razor.css",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Layout\\NavMenu.razor.css",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Layout\\NavMenu.razor.css",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Layout\\NavMenu.razor.css",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAGgAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003000|",
+              "WhenOpened": "2025-10-08T08:00:50.579Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 36,
+              "Title": "Routes.razor",
+              "DocumentMoniker": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Routes.razor",
+              "RelativeDocumentMoniker": "SoGiaoCa\\Components\\Routes.razor",
+              "ToolTip": "E:\\MayMoiData\\OneDrive\\OneDrive - vicemht\\2025\\5. Ph\u1EA7n m\u1EC1m s\u1ED5 giao ca\\SoGiaoCa\\SoGiaoCa\\Components\\Routes.razor",
+              "RelativeToolTip": "SoGiaoCa\\Components\\Routes.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAYAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-10-08T08:26:04.294Z",
+              "EditorCaption": ""
+            }
+          ]
+        },
+        {
+          "DockedWidth": 88,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{0ad07096-bba9-4900-a651-0598d26f6d24}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{a80febb4-e7e0-4147-b476-21aaf2453969}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

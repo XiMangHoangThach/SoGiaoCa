@@ -1,0 +1,107 @@
+﻿@page "/danh-muc/danh-muc-vat-tu"
+@using SoGiaoCa.Application.DTOs
+@using SoGiaoCa.Application.DTOs.DanhMucVatTuDocHai
+@using SoGiaoCa.Application.Interfaces.ApplicationServices
+@using SoGiaoCa.Application.Interfaces.Services
+@using SoGiaoCa.Components.Pages.Base
+@inherits SgcManagerBase
+@inject IVatTuDocHaiService VatTuService
+@inject IDialogService DialogService
+
+<MudContainer MaxWidth="MaxWidth.ExtraLarge" Class="mt-4">
+    <MudTable Items="@_listData" Hover="true" Dense="true" FixedHeader="true" 
+              Height="calc(100vh - 210px)" Loading="@_isLoading" 
+              Breakpoint="Breakpoint.Sm">
+        <ToolBarContent>
+            <MudText Typo="Typo.h6" Color="Color.Primary"><b>DANH MỤC VẬT TƯ</b></MudText>
+            <MudSpacer />
+            
+            @* Bộ chọn kỳ quản lý - Đảm bảo đủ Tháng và Năm *@
+            <div class="d-flex align-center gap-2 mr-4">
+                <MudNumericField @bind-Value="_thang" Label="Tháng" Min="1" Max="12" Style="width:60px" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                <MudNumericField @bind-Value="_nam" Label="Năm" Style="width:80px" Variant="Variant.Outlined" Margin="Margin.Dense" />
+                <MudIconButton Icon="@Icons.Material.Filled.Search" OnClick="LoadData" Color="Color.Info" Variant="Variant.Filled" Size="Size.Small" />
+            </div>
+
+            <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.ContentCopy" 
+                       Color="Color.Warning" OnClick="OnCopy" Size="Size.Small" Class="mr-2">Kế thừa</MudButton>
+            <MudButton Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Add" 
+                       Color="Color.Primary" OnClick="@(() => OpenDialog())" Size="Size.Small">Thêm mới</MudButton>
+        </ToolBarContent>
+
+        <HeaderContent>
+            <MudTh>Mã VT</MudTh>
+            <MudTh>Tên Vật Tư</MudTh>
+            <MudTh>Đơn Giá</MudTh>
+            
+            <MudTh Style="text-align:right">Thao tác</MudTh>
+        </HeaderContent>
+        
+        <RowTemplate>
+            <MudTd DataLabel="Mã VT"><b>@context.MaVatTu</b></MudTd>
+            <MudTd DataLabel="Tên VT">@context.TenVatTu (@context.TenDonViTinh)</MudTd>
+            <MudTd DataLabel="Đơn Giá">@context.DonGia.ToString("N0") <small>đ</small></MudTd>          
+            <MudTd Style="text-align:right">
+                <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="@(() => OpenDialog(context))" />
+                <MudIconButton Icon="@Icons.Material.Filled.Delete" Size="Size.Small" Color="Color.Error" OnClick="@(() => OnDelete(context.Id))" />
+            </MudTd>
+        </RowTemplate>
+    </MudTable>
+</MudContainer>
+
+@code {
+    private List<VatTuDocHaiDto> _listData = new();
+    private int _thang = DateTime.Now.Month;
+    private int _nam = DateTime.Now.Year;
+
+    protected override async Task LoadData()
+    {
+        _isLoading = true;
+        // Đã sửa: Truyền đủ 3 tham số để hết lỗi build
+        _listData = await VatTuService.GetListAsync(_thang, _nam, _cts.Token);
+        _isLoading = false;
+    }
+
+    private async Task OnCopy()
+    {
+        var confirm = await DialogService.ShowMessageBox("XÁC NHẬN", $"Kế thừa dữ liệu từ tháng trước sang tháng {_thang}/{_nam}?", "Đồng ý", "Hủy");
+        if (confirm == true)
+        {
+            // Truyền đủ: toThang, toNam, UserId (int), Gid (string), CancellationToken
+            var success = await VatTuService.CopyFromLastMonthAsync(_thang, _nam, UserId, Gid ?? "", _cts.Token);
+            if (success)
+            {
+                Snackbar.Add("Kế thừa thành công!", Severity.Success);
+                await LoadData();
+            }
+            else Snackbar.Add("Không có dữ liệu tháng trước hoặc lỗi xảy ra.", Severity.Warning);
+        }
+    }
+
+    private async Task OpenDialog(VatTuDocHaiDto model = null)
+    {
+        var isEdit = model != null;
+        var m = isEdit ? model : new VatTuDocHaiDto { Thang = _thang, Nam = _nam };
+        
+        var param = new DialogParameters { ["Model"] = m };
+        var diag = await DialogService.ShowAsync<VatTuDocHaiForm>("", param, new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
+        var res = await diag.Result;
+        
+        if (!res.Canceled)
+        {
+            // Truyền đủ: Model, UserId (int), Gid (string), CancellationToken
+            await VatTuService.SaveAsync((VatTuDocHaiDto)res.Data, UserId, Gid ?? "", _cts.Token);
+            await LoadData();
+            Snackbar.Add("Đã lưu dữ liệu.", Severity.Success);
+        }
+    }
+
+    private async Task OnDelete(int id)
+    {
+        if (await DialogService.ShowMessageBox("CẢNH BÁO", "Xóa vật tư này?", "Xóa", "Hủy") == true)
+        {
+            await VatTuService.DeleteAsync(id, _cts.Token);
+            await LoadData();
+        }
+    }
+}
