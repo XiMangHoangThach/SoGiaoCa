@@ -22,7 +22,7 @@ dist/
 *.cache
 
 # ASP.NET generated files
-wwwroot/
+#wwwroot/
 
 # Rider / JetBrains
 .idea/
